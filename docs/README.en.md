@@ -4,7 +4,7 @@
 
 **A small device worth keeping in your daily routine.**
 
-Community firmware for the FoloToy AI Passport, based on ESP32-C3 with 8 MB Flash. It brings thirteen apps together with shared settings, Wi-Fi setup, themes, audio, battery reporting, and power management.
+Community firmware for the FoloToy AI Passport, based on ESP32-S3 with 16 MB Flash and 8 MB PSRAM. It brings thirteen apps together with shared settings, Wi-Fi setup, themes, audio, battery reporting, and power management.
 
 **Ask Xiaozhi to adjust the volume, play music or radio, and set reminders on the device.**
 
@@ -52,10 +52,6 @@ Voice tools require a network connection and Xiaozhi configuration. NetEase play
 | Stopwatch | Timing, splits, pause, and resume | Works offline |
 | Pomodoro | Focus sessions, breaks, and completion chimes | Works offline |
 
-## Latest firmware
-
-[Get the latest firmware](https://ai-passport.folotoy.cn/plays/438/?v=5579-4)
-
 ## Related projects
 
 - [Muse: ai-passport-muse](https://github.com/manchunx7-bit/ai-passport-muse): standalone module source and usage guide.
@@ -63,9 +59,9 @@ Voice tools require a network connection and Xiaozhi configuration. NetEase play
 
 ## Install
 
-Using a prebuilt image does not require AI tools or a firmware development environment. Get it from the [latest firmware page](https://ai-passport.folotoy.cn/plays/438/?v=5579-4).
+No public firmware image is available yet; build your own following the steps below.
 
-Use only the matching FoloToy AI Passport hardware revision with ESP32-C3 and 8 MB Flash. Similar-looking boards may have incompatible displays, audio chips, buttons, or partition layouts.
+Use only the matching ALIENTEK ATK-DNESP32S3-BOX2 hardware (ESP32-S3, 16 MB Flash + 8 MB Octal PSRAM). Similar-looking boards may have incompatible displays, audio chips, buttons, or partition layouts.
 
 | Situation | Image | Address |
 | --- | --- | --- |
@@ -93,11 +89,11 @@ Download the source, modify the apps or interface, build a firmware image, and t
 
 ### Build
 
-Install Git, ESP-IDF 5.5.3, and its toolchain. On Windows, you can build in WSL and flash through a Windows serial port.
+Install Git, ESP-IDF 5.5.4, and its toolchain. On Windows, you can build in WSL and flash through a Windows serial port.
 
 ```bash
-git clone https://github.com/manchunx7-bit/passport-os.git
-cd passport-os
+git clone https://github.com/laoxu2026-cn/ai_box2_passportOS.git
+cd ai_box2_passportOS
 bash build.sh release
 ```
 
@@ -114,7 +110,7 @@ ESP-IDF Component Manager downloads the declared dependencies. The build verifie
 
 ### Verify
 
-With ESP-IDF 5.5.3 activated:
+With ESP-IDF 5.5.4 activated:
 
 ```bash
 bash tools/validate.sh --static

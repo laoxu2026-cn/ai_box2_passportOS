@@ -4,7 +4,7 @@
 
 **把一块小硬件，折腾成每天会用的小玩意。**
 
-FoloToy AI Passport 社区固件 · ESP32-C3 · 8 MB Flash · 13 款功能与应用
+FoloToy AI Passport 社区固件 · ESP32-S3 · 16 MB Flash + 8 MB PSRAM · 13 款功能与应用
 
 **和小智说句话，调音量、点歌听电台、设提醒，让这台小设备替你做点事。**
 
@@ -66,10 +66,6 @@ FoloToy AI Passport 社区固件 · ESP32-C3 · 8 MB Flash · 13 款功能与应
 
 应用之外，还包含主题、音量、亮度、自动熄屏、短按唤醒、Wi-Fi 配网、电池显示与功耗管理等整机功能。
 
-## 最新固件地址
-
-[获取最新固件](https://ai-passport.folotoy.cn/plays/438/?v=5579-4)
-
 ## 两个老朋友
 
 此前单独开源的 Muse 和 AI 随身语音，也有各自的源码、教程和配套内容：
@@ -81,9 +77,9 @@ FoloToy AI Passport 社区固件 · ESP32-C3 · 8 MB Flash · 13 款功能与应
 
 ## 先用起来
 
-**只想使用现有功能，不需要安装 AI 工具或编译环境。** 前往 [最新固件页面](https://ai-passport.folotoy.cn/plays/438/?v=5579-4) 获取固件。想修改功能，再看下方的源码构建流程。
+**当前暂无公开固件，请按下方源码构建流程自行编译烧录。** 想修改功能，也在构建后随改随试。
 
-适用硬件：**相同硬件版本的 FoloToy AI Passport，ESP32-C3、8 MB Flash**。外观相似的其他开发板不能直接套用。
+适用硬件：**正点原子 ATK-DNESP32S3-BOX2（ESP32-S3、16 MB Flash + 8 MB Octal PSRAM）**。外观相似的其他开发板不能直接套用。
 
 | 你的情况 | 选择镜像 | 烧录地址 |
 | --- | --- | --- |
@@ -127,11 +123,11 @@ FoloToy AI Passport 社区固件 · ESP32-C3 · 8 MB Flash · 13 款功能与应
 
 ### 编译第一版
 
-准备 **Git、ESP-IDF 5.5.3** 及其配套工具链。Windows 用户可以在 WSL 中构建，再从 Windows 串口烧录。
+准备 **Git、ESP-IDF 5.5.4** 及其配套工具链。Windows 用户可以在 WSL 中构建，再从 Windows 串口烧录。
 
 ```bash
-git clone https://github.com/manchunx7-bit/passport-os.git
-cd passport-os
+git clone https://github.com/laoxu2026-cn/ai_box2_passportOS.git
+cd ai_box2_passportOS
 bash build.sh release
 ```
 
@@ -150,7 +146,7 @@ IDF_DIR="$HOME/esp/esp-idf" bash build.sh release
 
 ### 改完，先检查
 
-在已激活 ESP-IDF 5.5.3 的环境中执行：
+在已激活 ESP-IDF 5.5.4 的环境中执行：
 
 ```bash
 bash tools/validate.sh --static
