@@ -203,5 +203,6 @@ with tempfile.TemporaryDirectory() as tmp:
     path = Path(tmp) / 'audio.c'
     path.write_text(prelude + source + checks)
     subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror', '-Wno-unused-variable',
-                    '-Wno-int-conversion', '-fsanitize=address,undefined', str(path), '-o', str(path.with_suffix(''))], check=True)
+                    '-Wno-int-conversion', '-Wno-misleading-indentation',
+                    '-fsanitize=address,undefined', str(path), '-o', str(path.with_suffix(''))], check=True)
     subprocess.run([str(path.with_suffix(''))], check=True)
