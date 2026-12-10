@@ -1,0 +1,9 @@
+dependencies:
+  idf: ">=5.5.0"
+  # 固定 9.5.0：main/fonts/ui_digits_32.c 是从该版本内置 Montserrat 32 抠出的
+  # 子集，升级 LVGL 会改变字形位图，导致 tests/check_digit_font.py 失败。
+  lvgl/lvgl: "9.5.0"
+  espressif/esp_lvgl_port: "*"
+  espressif/button: "*"
+  espressif/esp_codec_dev: "*"
+  espressif/esp_io_expander_tca95xx_16bit: "^2.0.2"
