@@ -29,7 +29,12 @@ int main(void) {
     pc(false,true,40);
     ev(APP_EV_KEY_PRESS,APP_BTN_UP,15,50); assert(count==0);
     pc(true,true,60);
-    ev(APP_EV_KEY_PRESS,APP_BTN_UP,2070,70); assert(count==0);
+    // BOX2 按键为 GPIO/XL9555，无 ADC 分压：mv 已退化为历史字段，
+    // 就绪+链路+PC 全齐时上键按下即开麦，松开即停。
+    ev(APP_EV_KEY_PRESS,APP_BTN_UP,2070,70);
+    assert(s.state==APP_ST_LISTENING && count==2);
+    ev(APP_EV_KEY_RELEASE,APP_BTN_UP,2900,80);
+    assert(s.state==APP_ST_READY && count==2);
     start(100);
     ev(APP_EV_KEY_CLICK,APP_BTN_DOWN,2900,105); assert(count==0);
     ev(APP_EV_KEY_PRESS,APP_BTN_UP,15,110); assert(count==0);
