@@ -2,11 +2,6 @@ name: Firmware checks
 
 on:
   pull_request:
-    paths-ignore:
-      - "docs/**"
-      - "plays/**"
-      - "skills/**"
-      - "*.md"
   push:
     branches:
       - main
