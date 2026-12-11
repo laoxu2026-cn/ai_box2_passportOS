@@ -6,7 +6,7 @@
 
 ## 环境和命令
 
-使用 ESP-IDF 5.5.3（CI 同为 5.5.3）。
+使用 ESP-IDF 5.5.4（CI 同为 5.5.4）。
 
 **Windows 用户**：在 WSL `Ubuntu-24.04` 中操作，ESP-IDF 安装在 `/opt/esp-idf`。进入本目录对应 WSL 路径：
 
@@ -24,7 +24,7 @@ bash build.sh release    # 发布配置构建并校验
 
 主机测试需要 Python 3、C/C++ 编译器、Node.js 及脚本用到的常规工具。首次固件构建需按 `dependencies.lock` 准备 managed_components；本精简目录不携带约 210 MB 的下载缓存。原目录有相同依赖缓存，必要时可复用副本，不能改旧目录的依赖。
 
-`build.sh` 依次从 `IDF_DIR`、`IDF_PATH` 和常见安装位置（`~/.espressif/v5.5.3/esp-idf`、`/opt/esp-idf`、`~/esp/esp-idf`）查找 ESP-IDF，兼容标准安装与 macOS EIM 安装。已激活其它版本时请显式传入 `IDF_DIR`，避免混用工具链。`build.sh` 每次从 `sdkconfig.defaults` 生成配置，避免旧 sdkconfig 破坏内存预算。不要删 CMake 的内存配置检查。`bash build.sh release` 是独立发布配置构建，不表示已经发布；`diag` 是诊断构建，不能当正式包。
+`build.sh` 依次从 `IDF_DIR`、`IDF_PATH` 和常见安装位置（`~/.espressif/v5.5.4/esp-idf`、`/opt/esp-idf`、`~/esp/esp-idf`）查找 ESP-IDF，兼容标准安装与 macOS EIM 安装。已激活其它版本时请显式传入 `IDF_DIR`，避免混用工具链。`build.sh` 每次从 `sdkconfig.defaults` 生成配置，避免旧 sdkconfig 破坏内存预算。不要删 CMake 的内存配置检查。`bash build.sh release` 是独立发布配置构建，不表示已经发布；`diag` 是诊断构建，不能当正式包。
 
 固件交付检查（在载入 ESP-IDF 的 shell 中）：
 

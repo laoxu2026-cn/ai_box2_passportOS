@@ -8,7 +8,7 @@ root = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('tls_patch', root / 'tools/patch_esp_tls.py')
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
-# ESP-IDF 5.5.3 esp_tls.c CONNECTING preamble (Espressif, Apache-2.0).
+# ESP-IDF 5.5.3/5.5.4 esp_tls.c CONNECTING preamble (Espressif, Apache-2.0).
 original = '''case ESP_TLS_CONNECTING:
         if (cfg && cfg->non_block) {
             ESP_LOGD(TAG, "connecting...");

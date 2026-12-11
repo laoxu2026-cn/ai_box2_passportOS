@@ -19,7 +19,7 @@
 
 ## 开发与验证
 
-使用 ESP-IDF 5.5.3。全新机器先按
+使用 ESP-IDF 5.5.4。全新机器先按
 [环境引导](../docs/development/engineering/environment-setup.zh_CN.md)完成安装。
 
 编译优先运行仓库固件门禁。全新安装或彻底重置时把验证过的合并镜像写入 `0x0`；
@@ -27,8 +27,8 @@
 [安全刷机指南](../docs/safe-flashing.zh_CN.md)。以下直接 IDF 命令只用于增量开发。
 
 ```bash
-source <ESP-IDF-v5.5.3-路径>/export.sh
-idf.py --version             # 必须输出 ESP-IDF v5.5.3
+source <ESP-IDF-v5.5.4-路径>/export.sh
+idf.py --version             # 必须输出 ESP-IDF v5.5.4
 ./tools/validate.sh --firmware # 优先生成合并固件
 idf.py app-flash              # 只写应用分区 0x10000，保留配置
 idf.py flash monitor          # 可选：烧录当前构建并查看日志
@@ -51,7 +51,7 @@ cc -std=c11 -Wall -Wextra -Werror -Imain \
 
 ```bash
 ./tools/validate.sh --static
-./tools/validate.sh --firmware  # 需要先激活 ESP-IDF 5.5.3 环境
+./tools/validate.sh --firmware  # 需要先激活 ESP-IDF 5.5.4 环境
 ./tools/validate.sh             # 完整门禁
 ```
 

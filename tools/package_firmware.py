@@ -105,7 +105,7 @@ def main() -> None:
         files = {path.name: dict(bytes=path.stat().st_size, sha256=digest(path.read_bytes()))
                  for path in stage.iterdir()}
         manifest = dict(version=version, date=args.date, status='local_candidate_not_published',
-                        chip='esp32s3', flash_bytes=16777216, esp_idf='5.5.3',
+                        chip='esp32s3', flash_bytes=16777216, esp_idf='5.5.4',
                         images=[dict(file=app_name, offset='0x10000', **files[app_name]),
                                 dict(file=full_name, offset='0x0', **files[full_name])],
                         source=dict(reference_head=(subprocess.run(['git', 'rev-parse', '--verify', 'HEAD'], cwd=ROOT, capture_output=True, text=True).stdout.strip() or None),

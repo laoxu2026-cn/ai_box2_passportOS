@@ -1,6 +1,6 @@
 """Build-local workaround for ESP-IDF async connect losing select fd sets.
 
-select() clears sets on timeout. ESP-IDF 5.5.3 initializes them only in INIT,
+select() clears sets on timeout. ESP-IDF 5.5.3/5.5.4 initialize them only in INIT,
 so the next CONNECTING poll watches no socket. Keep the SDK installation intact.
 """
 from pathlib import Path

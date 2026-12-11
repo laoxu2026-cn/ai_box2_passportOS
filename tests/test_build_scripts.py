@@ -19,7 +19,7 @@ def make_idf(directory, build_log, activation_log=None):
     idf_py = tools / 'idf.py'
     idf_py.write_text(
         '#!/bin/sh\n'
-        'if [ "$1" = "--version" ]; then echo "ESP-IDF v5.5.3"; exit 0; fi\n'
+        'if [ "$1" = "--version" ]; then echo "ESP-IDF v5.5.4"; exit 0; fi\n'
         f'printf "%s\\n" "$@" > "{build_log}"\n',
         encoding='utf-8')
     idf_py.chmod(idf_py.stat().st_mode | stat.S_IXUSR)
@@ -45,7 +45,7 @@ def run(script, **environment):
 # GNU-only flags break the BSD cp/cat shipped with macOS.
 assert 'cp --' not in BUILD and 'cat --' not in BUILD
 assert 'IDF_DIR' in BUILD and 'IDF_PATH' in BUILD
-assert '.espressif/v5.5.3/esp-idf' in BUILD
+assert '.espressif/v5.5.4/esp-idf' in BUILD
 assert 'activate_idf_' in BUILD and 'export.sh' in BUILD
 syntax = subprocess.run(['bash', '-n', str(ROOT / 'build.sh')], capture_output=True, text=True)
 assert syntax.returncode == 0, syntax.stderr
@@ -57,15 +57,15 @@ with tempfile.TemporaryDirectory(prefix='passport-build-') as tmp:
 
     # macOS EIM install: activate_idf_<version>.sh -e is preferred over export.sh.
     eim_log = tmp / 'eim-idf.log'
-    eim = make_idf(home / '.espressif/v5.5.3/esp-idf', eim_log)
-    activate = home / '.espressif/tools/activate_idf_v5.5.3.sh'
+    eim = make_idf(home / '.espressif/v5.5.4/esp-idf', eim_log)
+    activate = home / '.espressif/tools/activate_idf_v5.5.4.sh'
     activate.parent.mkdir(parents=True)
     activate.write_text(
         '#!/bin/sh\n'
         'printf "PATH=%s\\n" "' + str(home / 'tools with space') + '"\n'
         'printf "SYSTEM_PATH=/usr/bin:/bin\\n"\n'
         f'printf "IDF_PATH=%s\\n" "{eim}"\n'
-        'printf "IDF_VERSION=5.5.3\\n"\n', encoding='utf-8')
+        'printf "IDF_VERSION=5.5.4\\n"\n', encoding='utf-8')
     activate.chmod(activate.stat().st_mode | stat.S_IXUSR)
 
     script = make_project(tmp / 'project')
@@ -73,7 +73,7 @@ with tempfile.TemporaryDirectory(prefix='passport-build-') as tmp:
     assert result.returncode == 0, result.stdout + result.stderr
     assert eim_log.read_text(encoding='utf-8').splitlines()[:3] == [
         '-B', 'build', f'-DSDKCONFIG={tmp / "project/build/sdkconfig"}'], result.stdout
-    assert 'v5.5.3' in result.stdout
+    assert 'v5.5.4' in result.stdout
 
     # IDF_PATH is honored when IDF_DIR is absent.
     other_log = tmp / 'other-idf.log'

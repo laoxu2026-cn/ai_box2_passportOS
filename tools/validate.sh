@@ -33,7 +33,7 @@ run_firmware_checks() (
     local validation_build_dir
 
     if ! command -v idf.py >/dev/null 2>&1; then
-        echo "ERROR: idf.py is not available; activate ESP-IDF 5.5.3 first." >&2
+        echo "ERROR: idf.py is not available; activate ESP-IDF 5.5.4 first." >&2
         return 1
     fi
 

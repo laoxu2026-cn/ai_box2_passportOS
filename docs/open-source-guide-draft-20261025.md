@@ -105,7 +105,7 @@ Linux 提示权限不足时，把当前用户加入 `dialout` 组并重新登录
 
 ## 从源码构建
 
-源码开发者需要 ESP-IDF 5.5.3、Python 3、Git，以及 Linux、macOS、WSL 或其他能够运行 bash 的环境：
+源码开发者需要 ESP-IDF 5.5.4、Python 3、Git，以及 Linux、macOS、WSL 或其他能够运行 bash 的环境：
 
 ```bash
 git clone https://github.com/manchunx7-bit/passport-os.git
@@ -117,7 +117,7 @@ bash build.sh release
 
 此命令的完整镜像输出到 `build-public/FoloToy-AI-Passport-full.bin`，应用镜像输出到 `build-public/passport-os.bin`。构建前会根据 `dependencies.lock` 获取 ESP-IDF 组件；不要把本机 `managed_components/` 或生成的 `sdkconfig` 提交到仓库。
 
-在已激活 ESP-IDF 5.5.3 的环境中执行验证：
+在已激活 ESP-IDF 5.5.4 的环境中执行验证：
 
 ```bash
 bash tools/test-host.sh

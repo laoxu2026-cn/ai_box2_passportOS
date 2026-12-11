@@ -15,7 +15,7 @@
 set -u
 
 PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-DEFAULT_IDF_DIR="$HOME/.espressif/v5.5.3/esp-idf"
+DEFAULT_IDF_DIR="$HOME/.espressif/v5.5.4/esp-idf"
 
 cd "$PROJECT_DIR" || { echo "找不到项目目录 $PROJECT_DIR"; exit 1; }
 
@@ -88,7 +88,7 @@ fi
 IDF_VERSION_TEXT="$("$IDF_PY" --version 2>/dev/null | head -1)"
 case "$IDF_VERSION_TEXT" in
     *v5.5*) ;;
-    *) echo "警告: 仓库以 ESP-IDF v5.5.3 验证，当前为 ${IDF_VERSION_TEXT:-未知版本}" ;;
+    *) echo "警告: 仓库以 ESP-IDF v5.5.4 验证，当前为 ${IDF_VERSION_TEXT:-未知版本}" ;;
 esac
 
 if [ "${1:-}" = "release" ]; then

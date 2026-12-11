@@ -25,7 +25,7 @@ second development; the fork conventions are in
 
 ## Development and verification
 
-Use ESP-IDF 5.5.3. For a clean-machine setup, follow the
+Use ESP-IDF 5.5.4. For a clean-machine setup, follow the
 [environment bootstrap](../docs/development/engineering/environment-setup.md).
 
 Prefer the repository firmware gate for builds. Flash a verified merged image at
@@ -35,8 +35,8 @@ and cards must write the application image at `0x10000`. See the
 are for incremental development.
 
 ```bash
-source <path-to-esp-idf-v5.5.3>/export.sh
-idf.py --version             # must report ESP-IDF v5.5.3
+source <path-to-esp-idf-v5.5.4>/export.sh
+idf.py --version             # must report ESP-IDF v5.5.4
 ./tools/validate.sh --firmware # preferred merged-image build
 idf.py app-flash             # application partition only (0x10000)
 idf.py flash monitor         # optional full flash of the current build
@@ -59,7 +59,7 @@ The repository provides one validation entry point for local development and CI:
 
 ```bash
 ./tools/validate.sh --static
-./tools/validate.sh --firmware  # requires an activated ESP-IDF 5.5.3 environment
+./tools/validate.sh --firmware  # requires an activated ESP-IDF 5.5.4 environment
 ./tools/validate.sh             # complete gate
 ```
 
