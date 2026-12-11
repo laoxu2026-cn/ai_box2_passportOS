@@ -1,5 +1,7 @@
 # 当前状态
 
+2026-12-11，**tag 命名规则**：所有发布 tag 使用 12 位时间戳 `YYYYMMDDHHMM`（如 `202612111745`），每个 tag 生成一个独立 Release（`os.bin` 烧 `0x0`、`app.bin` 烧 `0x10000`），已有 tag/Release 不删除不覆盖。新增 `tools/tag_release.sh`：校验工作区干净、tag 未被占用，默认 `git tag` + 推送；本机到 github.com 的 git 通道不稳时可用 `TAG_API=1 GH_TOKEN=... bash tools/tag_release.sh` 走 Git Data API 建 tag。分支 push / PR / 手动 dispatch 仍然只产出 Actions artifact。
+
 2026-12-11，**发布产物改名 + 仅 tag 发布**。Release 只保留两个资产，不再写任何描述正文：`os.bin`（完整镜像，烧 `0x0`）与 `app.bin`（应用镜像，烧 `0x10000`）。`tools/validate.sh` 直接把 `passport-os.bin` → `build/app.bin`、合并镜像 → `build/os.bin`；`build-firmware.yml` 的 tag Release 关闭自动生成说明（`body: ""`），分支/PR/手动运行只上传 Actions artifact，不再创建或覆盖 releases 里的 `latest`。
 
 2026-12-11，**小智声纹/音色识别（xiaozhi2 分支）**。结论：官方 xiaozhi-esp32 的声纹识别是**服务端**能力（服务端在 ASR 时调 3D-Speaker 做说话人识别），设备端协议没有新增报文或 features 位，因此本机无需唤醒词或唤醒词音频预送（passport-os 用双击 OK 唤醒，保持原状）。真正的缺口在解析：官方服务端在识别到说话人时把 `stt.text` 从纯文本改成 JSON 对象 `{"speaker":"张三","content":"..."}`，本机原先把它当纯文本显示（屏幕上会出现一段 JSON）。现在 `xiaozhi_protocol.cc` 解析该对象：`content` 作为用户文本、`speaker` 单独发出 `EvType::Speaker`；`xiaozhi_ui.cc` 用说话人名字替换"你说:"前缀（未识别时仍是"你说:"，切出/退出时清空）；纯文本 stt 与"看起来像 JSON 但没有 content"的文本保持原行为。新增 `tests/test_xiaozhi_protocol.cc` 用例覆盖对象/纯文本/伪 JSON 三种情况。改动仅限 xiaozhi 应用层，未触碰 BSP/引脚/IO 扩展器。
