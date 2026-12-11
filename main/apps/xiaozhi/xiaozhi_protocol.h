@@ -44,6 +44,7 @@ enum class EvType : uint8_t {
     SessionInfo,    // session_id 变化
     StateChanged,   // 协议内部状态变化（Idle/Listening/Thinking/Speaking…）
     UserText,       // stt（替换语义）
+    Speaker,        // 声纹识别的说话人名字（官方服务端放在 stt.text 的 JSON 里）
     AiSentence,     // tts/sentence_start（替换语义）
     LlmEmotion,     // llm.emotion
     Alert,          // 服务端告警 / 未知报文 / 激活提示

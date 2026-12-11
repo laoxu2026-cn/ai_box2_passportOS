@@ -136,5 +136,37 @@ int main() {
         p.Stop();assert(mock_ws_lifecycle==expected); // repeated stop is idle
     }
     mock_ws_connected=true;mock_ws_ping_result=0;
+    // Voiceprint: the official server answers stt with a JSON object when the
+    // speaker was identified. The device must show the sentence and surface the
+    // name separately; plain-text ASR must keep working unchanged.
+    {
+        auto q2 = xQueueCreate(4, sizeof(Event));
+        p.SetEventQueue(q2);
+        auto drain=[&](std::vector<std::pair<EvType,std::string>> &out) {
+            out.clear();
+            Event e{};
+            while (xQueueReceive(q2, &e, 0) == pdTRUE) {
+                out.emplace_back(e.type,std::string(e.text));
+            }
+        };
+        const char object_stt[]="{\"type\":\"stt\",\"text\":\"{\\\"speaker\\\":\\\"\\u5f20\\u4e09\\\",\\\"content\\\":\\\"\\u4eca\\u5929\\u5929\\u6c14\\\"}\"}";
+        esp_websocket_event_data_t o{object_stt,sizeof(object_stt)-1,0,sizeof(object_stt)-1,1,{0}};
+        p.HandleData(&o);
+        std::vector<std::pair<EvType,std::string>> events;
+        drain(events);
+        assert(events.size()==2&&events[0].first==EvType::Speaker&&events[0].second=="张三");
+        assert(events[1].first==EvType::UserText&&events[1].second=="今天天气");
+        const char plain_stt[]="{\"type\":\"stt\",\"text\":\"{\\\"not\\\":\\\"content\\\"}\"}";
+        esp_websocket_event_data_t pl{plain_stt,sizeof(plain_stt)-1,0,sizeof(plain_stt)-1,1,{0}};
+        p.HandleData(&pl);
+        drain(events);
+        assert(events.size()==1&&events[0].first==EvType::UserText);
+        const char text_stt[]="{\"type\":\"stt\",\"text\":\"你好\"}";
+        esp_websocket_event_data_t tx{text_stt,sizeof(text_stt)-1,0,sizeof(text_stt)-1,1,{0}};
+        p.HandleData(&tx);
+        drain(events);
+        assert(events.size()==1&&events[0].first==EvType::UserText&&events[0].second=="你好");
+        p.SetEventQueue(q);
+    }
     std::puts("Xiaozhi protocol: goodbye/clean close/finish recovery, critical mailbox, stale-audio guards PASS");
 }
