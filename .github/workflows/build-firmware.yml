@@ -52,8 +52,72 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
           name: ${{ steps.artifact_name.outputs.name }}
-          path: build/FoloToy-AI-Passport-full.bin
+          path: |
+            build/FoloToy-AI-Passport-full.bin
+            build/passport-os.bin
           if-no-files-found: error
+
+  # Rolling pre-release: every push to main overwrites the "latest" release so
+  # the newest firmware can be downloaded without creating a tag. Tag pushes
+  # below still produce immutable, versioned releases.
+  release-latest:
+    if: github.event_name == 'push' && github.ref_type == 'branch' && github.ref_name == 'main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Download firmware artifact
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          name: ${{ needs.build.outputs.artifact_name }}
+          path: release
+
+      - name: Compose release notes
+        run: |
+          short_sha="${GITHUB_SHA:0:7}"
+          project_ver="$(sed -n 's/^set(PROJECT_VER "\(.*\)")$/\1/p' CMakeLists.txt | head -1)"
+          {
+            echo "自动构建 · \`main\` 分支最新代码（每次 push 覆盖本 Release）"
+            echo
+            echo "| 项目 | 值 |"
+            echo "| --- | --- |"
+            echo "| 提交 | [\`${short_sha}\`](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA}) |"
+            echo "| 固件版本 | \`${project_ver:-unknown}\` |"
+            echo "| 构建时间 | $(date -u '+%Y-%m-%d %H:%M:%S UTC') |"
+            echo "| 工作流 | [运行记录](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}) |"
+            echo
+            echo "## 下载与烧录"
+            echo
+            echo "| 文件 | 用途 | 烧录地址 |"
+            echo "| --- | --- | --- |"
+            echo "| \`FoloToy-AI-Passport-full.bin\` | 完整镜像：首次安装或整片重刷 | \`0x0\` |"
+            echo "| \`passport-os.bin\` | 应用镜像：分区布局一致时保留资料升级 | \`0x10000\` |"
+            echo
+            echo "> 这是滚动更新的**预发布**版本，仅供验证最新代码；需要固定版本时请使用 tag 产生的 Release。"
+            echo
+            echo "适用硬件：**正点原子 ATK-DNESP32S3-BOX2（ESP32-S3、16 MB Flash + 8 MB Octal PSRAM）**。"
+          } > "$RUNNER_TEMP/release-notes.md"
+          cat "$RUNNER_TEMP/release-notes.md"
+
+      - name: Publish "latest" release
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          tag_name: latest
+          name: "Latest main (${{ github.sha }})"
+          prerelease: true
+          make_latest: true
+          body_path: ${{ runner.temp }}/release-notes.md
+          overwrite_files: true
+          files: |
+            release/FoloToy-AI-Passport-full.bin
+            release/passport-os.bin
+          fail_on_unmatched_files: true
 
   release:
     if: github.ref_type == 'tag'
@@ -72,5 +136,7 @@ jobs:
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           name: "${{ github.ref_name }}"
-          files: release/FoloToy-AI-Passport-full.bin
+          files: |
+            release/FoloToy-AI-Passport-full.bin
+            release/passport-os.bin
           fail_on_unmatched_files: true
