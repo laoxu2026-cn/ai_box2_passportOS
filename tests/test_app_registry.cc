@@ -270,14 +270,18 @@ int main(){
  // Back cancels only the phone-setup visit. A busy connection stays on its screen,
  // a release cannot act on the parent, and an explicitly finished setup goes home.
  {
-  auto back = [] { app_registry_dispatch_key(BSP_BTN_OK,BTN_EVT_LONG,600); };
+  // BOX2: 返回是独立键；长按 OK 只服务电源手势，不再返回。
+  auto back = [] { app_registry_dispatch_key(BSP_BTN_BACK,BTN_EVT_CLICK,600); };
   app_registry_switch_to(APP_ID_SETTINGS);
   app_registry_switch_to(APP_ID_WIFI);
   assert(app_registry_setup_back_target()==APP_ID_SETTINGS);
   mock_setup=false;back();assert(app_registry_get_active()==APP_ID_WIFI&&!app_registry_switch_pending());
   mock_setup=true;back();assert(app_registry_get_active()==APP_ID_SETTINGS);
+  // A long-press-OK tail must not act as Back (power gesture only).
   const int key_count=keys;
-  app_registry_dispatch_key(BSP_BTN_OK,BTN_EVT_LONG_UP,600);assert(keys==key_count);
+  app_registry_dispatch_key(BSP_BTN_OK,BTN_EVT_LONG,600);
+  app_registry_dispatch_key(BSP_BTN_OK,BTN_EVT_LONG_UP,600);
+  assert(keys==key_count&&app_registry_get_active()==APP_ID_SETTINGS);
   back();assert(app_registry_get_active()==APP_ID_LAUNCHER);
   back();assert(app_registry_get_active()==APP_ID_HOME);
   app_registry_switch_to(APP_ID_WIFI);back();assert(app_registry_get_active()==APP_ID_HOME);

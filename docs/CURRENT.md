@@ -1,5 +1,7 @@
 # 当前状态
 
+2026-12-11，**CI 自动发布上线**：`push main` 后 GitHub Actions 用 ESP-IDF v5.5.4（esp32s3）构建，`tools/validate.sh --firmware` 产出 `FoloToy-AI-Passport-full.bin`(0x0) 与 `passport-os.bin`(0x10000)，`release-latest` job 覆盖 `latest` 预发布 Release；tag push 产出固定版本正式 Release。同时修真机语义相关测试：`tests/test_app_registry.cc` 的 setup 返回用例仍按上游“长按 OK 返回”断言，已改为 BOX2 的独立返回键，并新增“长按 OK 的 LONG/LONG_UP 尾巴不得触发返回”的断言。
+
 2026-12-11，**同步上游 passport-os（rc.59 基线 -> rc.63，含 companion/播客/听书/Studio）**。两仓库无共同 Git 历史（本仓库是从 `5101891` 快照重新导入），按三方合并（base=`5101891`）把上游最新代码合入，并保留全部 BOX2 适配：ESP32-S3/16 MB + PSRAM、8 位 8080 并口屏、ES8389 与 DAC 静音修复、XL9555 四键与独立返回键（长按 OK 仅电源手势）、SYS_POW 硬断电、24 kHz codec + 16 kHz 录音重采样、PSRAM 128 KiB 收音机 FIFO。冲突处理原则：上游功能/修复（HLS 分片断流恢复、SpeakerDsp 限幅、lwIP 12 槽与 SACK、lwIP DSN、应用显隐、companion 配对/后台麦、播客/听书、盘点多页、UI 卡片重构）全部吸收；本仓库交互语义（“返回键返回”取代“长按确定返回”、无 ADC 电压 guard、S3 栈尺寸）保留。`radio_source` 合并两套读超时方案：直连流 500 ms 切片 + 15 s 静默预算 + 立即响应取消，HLS 走上游分片 Range 恢复。`main/apps/netease/netease_dsp.h` 与 `tests/test_netease_dsp.cc` 上游已重命名为 `speaker_dsp.h`/`test_speaker_dsp.cc`，保留旧文件以免 `test-host.sh` 断链。已验证：`test_build_scripts.py`、字形/抽屉检查通过；当前环境无 ESP-IDF 与主机 C/C++ 编译器，需在 ESP-IDF 5.5.4 环境执行 `bash build.sh release` 与 `bash tools/test-host.sh` 做编译级验证。
 
 基线：2026-11-08，从 `F:/WORK/AI硬件/passport-os` 的实际工作目录整理，包含未提交源码。不是仅按 Git HEAD 导出的旧版本。
