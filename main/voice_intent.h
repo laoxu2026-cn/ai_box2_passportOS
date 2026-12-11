@@ -12,10 +12,14 @@
 
 namespace voice_intent {
 
-enum class Source : uint8_t { None, Favorites, Daily, Playlist, Search, Radio };
+enum class Source : uint8_t {
+    None, Favorites, Daily, Playlist, Search, Radio,
+    PodcastSearch, PodcastHot, PodcastRecommended,
+    AudiobookSearch, AudiobookHot, AudiobookResume,
+};
 
 constexpr size_t kNameBytes = 64;
-constexpr size_t kDetailBytes = 32;
+constexpr size_t kDetailBytes = 64;
 constexpr uint16_t kMaxStopMinutes = 180;
 // Long enough for exit, a possible restart, Wi-Fi and login; short enough that
 // a dropped request never starts playback on a later manual visit.
@@ -25,6 +29,8 @@ struct Request {
     passport_app_id_t app = APP_ID_COUNT;
     Source source = Source::None;
     bool shuffle = false;
+    bool podcast_latest = false;
+    bool radio_station_only = false; // Radio: search by station name without a city
     uint16_t stop_minutes = 0;  // pause playback after this long; 0 = never
     uint64_t song_id = 0;       // Search: start from this result
     char name[kNameBytes] = {};      // playlist name, search keywords or radio city

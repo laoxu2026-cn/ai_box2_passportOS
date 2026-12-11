@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 python3 tests/test_voice_memory.py
+python3 tests/test_build_scripts.py
 python3 tests/test_xiaozhi_face_power.py
 python3 tests/check_digit_font.py
 python3 tests/check_title_glyphs.py
@@ -41,6 +42,7 @@ done
 "$test_dir/stopwatch"
 python3 tests/test_wifi_configure.py
 python3 tests/test_wifi_internet.py
+python3 tests/test_esp_tls_connect.py
 "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined -g -Imain \
     tests/test_battery_guard.c -o "$test_dir/battery-guard"
 "$test_dir/battery-guard"
@@ -72,6 +74,9 @@ python3 tests/test_wifi_internet.py
 "$test_dir/captive-setup"
 node tests/test_profile_page.js
 node tests/test_portrait_pixels.js
+"${CC:-cc}" -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined -g \
+    -Imain tests/test_portrait_styles.c main/ui/ui_portrait.c -o "$test_dir/portrait-styles"
+"$test_dir/portrait-styles"
 python3 tests/test_card_gallery.py
 python3 tests/test_avatar_upload.py
 "${CC:-cc}" -std=c11 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -Wno-unused-variable \
@@ -135,11 +140,18 @@ python3 tests/test_public_build.py
 "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -Imain \
     tests/test_voice_remote.c main/apps/voice/app_state.c -o "$test_dir/voice-remote"
 "$test_dir/voice-remote"
+"${CC:-cc}" -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined -g \
+    -Imain -Itests/battery_mocks -Itests/vendor/cjson \
+    tests/test_voice_protocol.c main/apps/voice/app_protocol.c tests/vendor/cjson/cJSON.c -o "$test_dir/voice-protocol"
+"$test_dir/voice-protocol"
 "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -Itests/battery_mocks -Icomponents/bsp/include \
     tests/test_battery_driver.c components/bsp/src/bsp_battery.c -o "$test_dir/battery"
 "$test_dir/battery"
 python3 tests/test_netease_parse.py
 python3 tests/test_media_startup.py
+python3 tests/test_companion_api.py
+"${CXX:-c++}" -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined -g -Imain     -Itests/companion_auth_mocks tests/test_companion_auth.cc main/companion_auth.cc     tests/companion_auth_mocks/companion_auth_port_mock.cc -o "$test_dir/companion-auth"
+"$test_dir/companion-auth"
 "${CXX:-c++}" -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined \
     -Itests/registry_mocks -Imain tests/test_netease_controls.cc -o "$test_dir/netease-controls"
 "$test_dir/netease-controls"
@@ -149,8 +161,8 @@ python3 tests/test_media_startup.py
 "${CXX:-c++}" -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined -Imain \
     tests/test_aihot.cc main/apps/netease/netease_json.cc -o "$test_dir/aihot"
 "$test_dir/aihot"
-"${CXX:-c++}" -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=address,undefined -Imain     tests/test_netease_dsp.cc -o "$test_dir/netease-dsp"
-"$test_dir/netease-dsp"
+"${CXX:-c++}" -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=address,undefined -Imain     tests/test_speaker_dsp.cc -o "$test_dir/speaker-dsp"
+"$test_dir/speaker-dsp"
 "${CXX:-c++}" -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined -Imain \
     -Itests/registry_mocks tests/test_netease_performance.cc main/apps/netease/netease_json.cc -o "$test_dir/netease-performance"
 "$test_dir/netease-performance"

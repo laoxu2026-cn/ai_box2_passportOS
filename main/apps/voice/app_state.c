@@ -1,4 +1,4 @@
-// WeType remote: UP records, DOWN sends Enter after recognition.
+// WeType remote: UP (or the PC hotkey via pc.ptt) records, DOWN sends Enter after recognition.
 #include "app_state.h"
 #include <stdio.h>
 #include <string.h>
@@ -16,7 +16,21 @@ static void end_voice(app_state_t *s, uint64_t now, bool cancel, app_action_t *o
     s->state = APP_ST_READY;
     s->state_since_ms = now;
     s->stream_started = false;
+    s->pc_ptt = false;
     s->net_busy = false;
+}
+static bool start_voice(app_state_t *s, uint64_t now, bool from_pc, app_action_t *out, uint8_t *n) {
+    if (s->state != APP_ST_READY || !s->link_up || !s->pc_ready) return false;
+    s->state = APP_ST_LISTENING;
+    s->state_since_ms = now;
+    s->stream_started = true;
+    s->session_tap = !from_pc && s->tap_mode;
+    s->pc_ptt = from_pc;
+    s->pc_ptt_ms = now;
+    s->toast_until_ms = 0;
+    emit(out, n, APP_ACT_SEND_VOICE_START);
+    emit(out, n, APP_ACT_STREAM_START);
+    return true;
 }
 void app_state_init(app_state_t *s) {
     memset(s, 0, sizeof(*s));
@@ -32,6 +46,8 @@ void app_state_snapshot(const app_state_t *s, uint64_t now, app_ui_snapshot_t *s
     snap->screen_on = s->screen_on;
     snap->panel_on = s->panel_on;
     snap->net_busy = s->net_busy;
+    snap->tap_mode = s->state == APP_ST_LISTENING ? s->session_tap : s->tap_mode;
+    snap->pc_ptt = s->state == APP_ST_LISTENING && s->pc_ptt;
     snap->elapsed_ms = (uint32_t)(now - s->state_since_ms);
     snprintf(snap->link_name, sizeof(snap->link_name), "WiFi");
     if (now < s->toast_until_ms) snprintf(snap->toast, sizeof(snap->toast), "%s", s->toast);
@@ -51,6 +67,7 @@ void app_state_reduce(app_state_t *s, const app_event_t *ev, uint64_t now, app_a
     case APP_EV_LINK_DOWN:
         s->link_up = s->pc_ready = false;
         s->pc_status_ms = 0;
+        s->pc_ptt_need_release = false;
         end_voice(s, now, true, out, n);
         break;
     case APP_EV_PC_STATUS:
@@ -59,20 +76,34 @@ void app_state_reduce(app_state_t *s, const app_event_t *ev, uint64_t now, app_a
         if (!s->pc_ready) end_voice(s, now, true, out, n);
         break;
     case APP_EV_KEY_PRESS:
-        // 现在 btn 已是精确的按钮编号，不再需要 ADC 范围 guard 防抖。
-        if (ev->u.key.btn == APP_BTN_UP &&
-            s->state == APP_ST_READY && s->link_up && s->pc_ready) {
-            s->state = APP_ST_LISTENING;
-            s->state_since_ms = now;
-            s->stream_started = true;
-            s->toast_until_ms = 0;
-            emit(out, n, APP_ACT_SEND_VOICE_START);
-            emit(out, n, APP_ACT_STREAM_START);
+        // BOX2：按键直接给出精确编号，无需 ADC 电压范围防抖。
+        // 同一物理手势重复 PRESS 仍用 tap_key_down 抑制。
+        if (ev->u.key.btn != APP_BTN_UP || s->tap_key_down) break;
+        if (s->state == APP_ST_LISTENING && s->session_tap) {
+            s->tap_key_down = true;
+            end_voice(s, now, false, out, n);
+        } else if (start_voice(s, now, false, out, n)) {
+            s->tap_key_down = s->session_tap;
         }
         break;
     case APP_EV_KEY_RELEASE:
     case APP_EV_KEY_LONG_UP:
-        if (ev->u.key.btn == APP_BTN_UP) end_voice(s, now, false, out, n);
+        // The PC hotkey owns its own session; a stray UP release must not cut it.
+        if (ev->u.key.btn == APP_BTN_UP) {
+            s->tap_key_down = false;
+            if (!s->pc_ptt && !s->session_tap) end_voice(s, now, false, out, n);
+        }
+        break;
+    case APP_EV_PC_PTT:
+        // PC keyboard hotkey held: open/renew; released: stop. A device-key
+        // session is never taken over or ended by the PC.
+        if (ev->u.pc_ptt.active) {
+            if (s->state == APP_ST_LISTENING && s->pc_ptt) s->pc_ptt_ms = now;
+            else if (!s->pc_ptt_need_release) start_voice(s, now, true, out, n);
+        } else {
+            s->pc_ptt_need_release = false;
+            if (s->pc_ptt) end_voice(s, now, false, out, n);
+        }
         break;
     case APP_EV_KEY_CLICK:
         // CLICK is emitted once on a short press. Never send while still recording
@@ -97,9 +128,18 @@ void app_state_reduce(app_state_t *s, const app_event_t *ev, uint64_t now, app_a
             s->pc_ready = false;
             end_voice(s, now, true, out, n);
         }
-        if (s->state == APP_ST_LISTENING && now - s->state_since_ms >= APP_PTT_MAX_TALK_MS) {
+        // Missing renewals mean the release datagram was lost or the PC side
+        // stalled: close the microphone instead of streaming indefinitely.
+        if (s->state == APP_ST_LISTENING && s->pc_ptt &&
+            now - s->pc_ptt_ms > APP_PC_PTT_TIMEOUT_MS) {
             end_voice(s, now, false, out, n);
-            snprintf(s->toast, sizeof(s->toast), "已暂停，请松开上键");
+        }
+        if (s->state == APP_ST_LISTENING && now - s->state_since_ms >= APP_PTT_MAX_TALK_MS) {
+            const bool from_pc = s->pc_ptt;
+            end_voice(s, now, false, out, n);
+            // Like the device key, a PC hold needs a fresh press after the cap.
+            s->pc_ptt_need_release = from_pc;
+            snprintf(s->toast, sizeof(s->toast), from_pc ? "已暂停，请松开热键" : "已暂停，请松开上键");
             s->toast_until_ms = now + 4000;
         }
         break;

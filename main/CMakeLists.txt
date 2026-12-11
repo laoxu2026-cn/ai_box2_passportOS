@@ -8,6 +8,10 @@ idf_component_register(
     EMBED_FILES "apps/home/cities.json.gz"
     SRCS
         "main.cc"
+        "companion_api.cc"
+        "companion_auth.cc"
+        "companion_auth_port.cc"
+        "companion_bg_mic.cc"
         "device_control.cc"
         "device_control_mcp.cc"
         "voice_intent.cc"
@@ -37,6 +41,9 @@ idf_component_register(
         "fonts/buddy_font_16.c"
         "fonts/ui_font_20.c"
         "fonts/ui_digits_32.c"
+        "apps/podcast/app_podcast.cc"
+        "apps/podcast/podcast_catalog.cc"
+        "apps/audiobook/app_audiobook.cc"
         "apps/radio/app_radio.cc"
         "apps/radio/radio_catalog.cc"
         "apps/radio/radio_display_settings.cc"
@@ -55,6 +62,7 @@ idf_component_register(
         "apps/voice/app_state.c"
         "apps/voice/time_sync.c"
         "ui/ui_pixel.c"
+        "ui/ui_portrait.c"
         "ui/ui_capture.c"
         "apps/voice/ui_pixel_math.c"
         "apps/voice/mode.c"
@@ -121,6 +129,7 @@ idf_component_register(
         esp_codec_dev
         esp_audio_codec
         esp_timer
+        esp_app_format
         esp_pm
         spi_flash
         esp_driver_usb_serial_jtag

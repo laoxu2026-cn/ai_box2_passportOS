@@ -118,26 +118,22 @@ int main(){
 }
 '''
 
-# Exercise the production gates with paced HTTP arrivals and a virtual clock.
+# Execute each production buffer gate with a paced HTTP reader. The initial
+# frame is now admitted after two 4 KiB chunks, retaining the same refill gate.
 gates = r'''
-#include <algorithm>
 #include <atomic>
 #include <cassert>
 #include <cstddef>
-#include <cstdint>
 #include <cstdio>
 #include <initializer_list>
+#include "apps/radio/radio_stream_buffer.h"
 #define pdMS_TO_TICKS(x) (x)
 struct Buffer {std::size_t bytes;std::size_t available(){return bytes;}};
-struct Reader {std::atomic<bool> finished;Buffer buffer;};
-static Reader *active;
-static unsigned waits;
-static size_t arrival_limit = SIZE_MAX;
-static int64_t esp_timer_get_time(){return waits * 10000LL;}
-static void vTaskDelay(unsigned ms){
-    assert(ms == 10 && ++waits <= 220);
-    active->buffer.bytes = std::min(arrival_limit, active->buffer.bytes + 4096);
-}
+static bool s_hls;
+struct Source {bool complete() const {return true;} bool hls() const {return s_hls;}};
+struct Reader {std::atomic<bool> finished;Buffer buffer;Source source{};};
+static Reader *active;static unsigned waits, refills;static bool s_finite_stream;
+static void vTaskDelay(unsigned){assert(++waits<8);active->buffer.bytes+=4096;}
 '''
 for name, path, marker in (
     ('music', 'main/apps/netease/netease_player.cc', '        if (buffering) s_buffering'),
@@ -146,35 +142,25 @@ for name, path, marker in (
     player = (root / path).read_text()
     start = player.index('const bool finished = reader.finished.load')
     end = player.index(marker, start)
-    args = 'size_t bytes, bool finished'
-    if name == 'radio':
-        gates += player[player.index('constexpr std::size_t kPsramFifoBytes'):player.index('static_assert(kStartBytes')]
-        args += ', size_t capacity, unsigned refills = 0, bool hls = false'
-    gates += f'bool {name}({args}) {{Reader reader{{finished,{{bytes}}}}; active=&reader; waits=0;'
-    if name == 'radio':
-        gates += 'int64_t refill_until = 0; const auto start_bytes = !hls && capacity == kPsramFifoBytes ? kDirectStartBytes : kStartBytes;'
-    else:
-        gates += 'constexpr size_t capacity = 16384;'
-    gates += 'bool buffering = true; while (true) {'
+    gates += f'bool {name}(size_t bytes,bool finished){{Reader reader{{finished,{{bytes}}}};active=&reader;waits=0;'
+    gates += 'constexpr size_t capacity=16384;bool buffering=true;[[maybe_unused]] bool reached_end=false;while(true){'
     gates += player[start:end] + 'return true;}return false;}\n'
 gates += r'''
-int main() {
-    for (size_t bytes : {0u, 4096u, 8192u}) {
-        const size_t start_waits = (8192 - bytes) / 4096;
-        assert(music(bytes, false) && waits == start_waits);
-        assert(radio(bytes, false, 16 * 1024) && waits == start_waits);
-        assert(radio(bytes, false, kPsramFifoBytes, 0, true) && waits == start_waits);
-        assert(radio(bytes, false, kPsramFifoBytes) && waits == (64 * 1024 - bytes) / 4096);
-    }
-    assert(music(1024, true) && waits == 0);
-    assert(!music(0, true) && waits == 0);
-    assert(radio(1024, true, kPsramFifoBytes, 1) && waits == 0);
-    assert(!radio(0, true, kPsramFifoBytes) && waits == 0);
-    assert(radio(0, false, 16 * 1024, 1) && waits == 2);
-    assert(radio(0, false, kPsramFifoBytes, 1) && waits == 24);
-    arrival_limit = 64 * 1024;
-    assert(radio(0, false, kPsramFifoBytes, 1) && waits == 216);
-    puts("Media buffer gates: direct startup, HLS and fallback, burst refill, timed refill, EOF PASS");
+int main(){
+ for(auto admit:{music,radio}){
+  assert(admit(0,false)&&waits==2);
+  assert(admit(4096,false)&&waits==1);
+  assert(admit(8192,false)&&waits==0);
+  assert(admit(1024,true)&&waits==0);
+  assert(!admit(0,true)&&waits==0);
+ }
+ refills=1;
+ s_hls=true; // live HLS keeps 3/4 of the FIFO before (re)starting
+ assert(radio(8192,false)&&waits==1);
+ assert(radio(12288,false)&&waits==0);
+ s_finite_stream=true;
+ assert(radio(8192,false)&&waits==0);
+ puts("Production buffer gates: startup, live recovery watermark, finite playback and EOF PASS");
 }
 '''
 with tempfile.TemporaryDirectory(prefix='passport-media-startup-') as temporary:

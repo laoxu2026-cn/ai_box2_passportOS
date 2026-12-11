@@ -4,76 +4,98 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#f2f3ee">
+<meta name="theme-color" content="#f4f4f0">
 <title>AI 护照 · 手机设置</title>
 <style>
-:root{--bg:#f2f3ee;--card:#fff;--ink:#16241c;--muted:#6b756d;--line:#e3e6de;--field:#f6f7f3;--green:#1f5c3f;--green-dark:#16472f;--tint:#e6efe6;--error:#a12c23;--r:16px;--r-s:12px;color-scheme:light}
+:root{--bg:#f4f4f0;--card:#ffffff;--ink:#16191d;--muted:#68707a;--line:rgba(22,25,29,.09);--field:#f1f2ee;--green:#166549;--green-dark:#0f4d37;--tint:#e6f2ec;--error:#b42b23;--stage:#15181e;--r:18px;--r-s:12px;color-scheme:light}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI","Microsoft YaHei",sans-serif;accent-color:var(--green);-webkit-font-smoothing:antialiased}
-::selection{background:#c5dec9}:focus-visible{outline:3px solid #4b8a62;outline-offset:2px}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI","Microsoft YaHei",sans-serif;accent-color:var(--green);-webkit-font-smoothing:antialiased}
+::selection{background:#c5e2d3}:focus-visible{outline:3px solid #3c8d6d;outline-offset:2px}[hidden]{display:none!important}
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.shell{max-width:480px;margin:auto;padding:max(18px,env(safe-area-inset-top)) 16px max(32px,env(safe-area-inset-bottom))}
-.brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:15px;letter-spacing:.02em}.brand svg{width:28px;height:28px;flex:none;shape-rendering:crispEdges}
-.steps{display:flex;list-style:none;padding:0;margin:0 0 0 auto;gap:6px}.steps li{width:22px;height:6px;border-radius:3px;background:var(--line);font-size:0;overflow:hidden}.steps li.done{background:#9cb8a2}.steps li[aria-current=step]{width:34px;background:var(--green)}
-h1{font-size:28px;line-height:1.25;letter-spacing:-.02em;font-weight:700;margin:28px 0 6px;text-wrap:balance}h1:focus{outline:none}
-.intro{color:var(--muted);font-size:14px;margin:0 0 20px}
+.shell{max-width:460px;margin:auto;padding:max(10px,env(safe-area-inset-top)) 12px max(24px,env(safe-area-inset-bottom))}
+.brand{display:flex;align-items:center;gap:8px;padding:4px 2px 2px;font-weight:700;font-size:14.5px;letter-spacing:.01em}.brand svg{width:24px;height:24px;flex:none;shape-rendering:crispEdges;border-radius:6px}
+.steps{display:flex;list-style:none;padding:0;margin:0 0 0 auto;gap:5px}.steps li{width:18px;height:5px;border-radius:99px;background:#d8dbd4;font-size:0;overflow:hidden;transition:width .2s,background .2s}.steps li.done{background:#8abaa5}.steps li[aria-current=step]{width:28px;background:var(--green)}
+h1{font-size:21px;line-height:1.25;letter-spacing:-.02em;font-weight:750;margin:12px 0 2px;padding:0 2px;text-wrap:balance}h1:focus{outline:none}
+.page-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:10px 0 4px;padding:0 2px}.page-head h1{margin:0;padding:0}.page-head .connection{margin:0}
+.intro{color:var(--muted);font-size:12.5px;margin:0 0 10px;padding:0 2px}
 p{margin:0}
-.card{background:var(--card);border-radius:var(--r);padding:16px;margin:12px 0;box-shadow:0 1px 0 rgba(22,36,28,.04)}
-.field+.field{margin-top:14px}
-label,.field-title{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
-.optional{font-weight:400;margin-left:6px}
-input[type=text],input[type=password],input[type=number],input:not([type]),select,textarea{width:100%;min-height:48px;border:1px solid transparent;border-radius:var(--r-s);padding:12px 14px;background:var(--field);color:var(--ink);font:inherit;line-height:1.4;-webkit-appearance:none;appearance:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 13px;margin:9px 0;box-shadow:0 2px 8px rgba(15,23,42,.03)}
+.field+.field{margin-top:10px}
+label,.field-title{display:block;font-size:12px;font-weight:650;color:var(--muted);margin-bottom:4px;letter-spacing:.01em}
+.optional{font-weight:400;margin-left:6px;opacity:.85}
+input[type=text],input[type=password],input[type=number],input:not([type]),select,textarea{width:100%;min-height:42px;border:1px solid transparent;border-radius:10px;padding:9px 12px;background:var(--field);color:var(--ink);font:inherit;line-height:1.35;-webkit-appearance:none;appearance:none;transition:border-color .15s,background .15s}
 input:focus,select:focus,textarea:focus{border-color:var(--green);background:#fff;outline:none}
-input::placeholder,textarea::placeholder{color:#9aa39b}textarea{resize:vertical}
-select{padding-right:40px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236b756d' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.row label{margin:0}
-.pair{display:grid;grid-template-columns:2fr 3fr;gap:8px}.pair.even{grid-template-columns:1fr 1fr}.pair.proxy{grid-template-columns:minmax(0,1fr) 88px}.pair.proxy input{min-width:0}.proxy-settings{padding-top:4px}.stack>*+*{margin-top:8px}
-button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:disabled{cursor:default;opacity:.55}
-.primary,.secondary{display:block;width:100%;min-height:52px;padding:12px 18px;border:0;border-radius:var(--r-s);font-weight:600;font-size:16px}
-.primary{background:var(--green);color:#fff}.primary:active{background:var(--green-dark)}
-.secondary{background:var(--tint);color:var(--green)}.secondary+.secondary,.primary+.secondary{margin-top:10px}
-.text-button{background:none;border:0;color:var(--green);padding:8px 0;min-height:40px;font-size:14px;font-weight:500}
-.center{display:block;margin:6px auto 0}
-.password{position:relative}.password input{padding-right:64px}.password button{position:absolute;right:4px;top:4px;height:40px;min-width:54px;border:0;background:none;color:var(--green);font-size:14px}
-.help{color:var(--muted);font-size:12.5px;margin-top:6px}.help:empty{display:none}
-.status{font-size:13.5px;margin:12px 2px;overflow-wrap:anywhere}.status:empty{display:none}.status[data-error=true]{color:var(--error)}
-.actions{margin-top:20px}
-.note{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
-.connection{display:inline-flex;align-items:center;gap:6px;background:var(--tint);color:var(--green);font-size:13px;font-weight:500;border-radius:999px;padding:5px 12px 5px 8px;margin:0 0 10px;max-width:100%}.connection svg{width:16px;height:16px;flex:none}.connection span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.group{background:var(--card);border-radius:var(--r);margin:12px 0;overflow:hidden}
-.group>details+details{border-top:1px solid var(--line)}
+input::placeholder,textarea::placeholder{color:#606861;opacity:1}textarea{resize:vertical}
+select{padding-right:36px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2368707a' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.row label{margin:0}
+.pair{display:grid;grid-template-columns:2fr 3fr;gap:8px}.pair.even{grid-template-columns:1fr 1fr}.pair.proxy{grid-template-columns:minmax(0,1fr) 84px}.pair.proxy input{min-width:0}.proxy-settings{padding-top:2px}.stack>*+*{margin-top:7px}
+button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:disabled{cursor:default;opacity:.52}
+.primary,.secondary{display:block;width:100%;min-height:46px;padding:10px 16px;border:0;border-radius:12px;font-weight:650;font-size:15px}
+.primary{background:var(--green);color:#fff;box-shadow:0 4px 12px rgba(22,101,73,.18)}.primary:active{background:var(--green-dark)}
+.secondary{background:var(--tint);color:var(--green)}.secondary+.secondary,.primary+.secondary{margin-top:8px}
+.text-button{background:none;border:0;color:var(--green);padding:4px 0;min-height:34px;font-size:13px;font-weight:600}
+.center{display:block;margin:4px auto 0}
+.password{position:relative}.password input{padding-right:60px}.password button{position:absolute;right:4px;top:2px;height:38px;min-width:52px;border:0;background:none;color:var(--green);font-size:13px;font-weight:600}
+.help{color:var(--muted);font-size:12px;margin-top:5px}.help:empty{display:none}
+.status{font-size:12.5px;margin:8px 2px;overflow-wrap:anywhere}.status:empty{display:none}.status[data-error=true]{color:var(--error)}
+.actions{margin-top:14px}
+.note{text-align:center;color:var(--muted);font-size:11.5px;margin-top:12px}
+.connection{display:inline-flex;align-items:center;gap:5px;background:var(--tint);color:var(--green);font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px 4px 7px;margin:0 0 8px;max-width:100%}.connection svg{width:14px;height:14px;flex:none}.connection span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.group{display:grid;gap:8px;margin:10px 0}
+.group>details{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 8px rgba(15,23,42,.03)}
 details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-marker{display:none}
-.group>details>summary{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 16px;font-weight:600;font-size:15.5px}
-.group>details>summary small{margin-left:auto;font-size:12.5px;font-weight:400;color:var(--muted);white-space:nowrap}
-.group>details>summary::after{content:"";width:7px;height:7px;border-right:2px solid #a3aba4;border-bottom:2px solid #a3aba4;transform:rotate(-45deg);margin:0 2px 0 4px;flex:none;transition:transform .15s}
+.group>details>summary{display:flex;align-items:center;gap:10px;min-height:50px;padding:8px 13px;font-weight:650;font-size:14.5px}
+.group>details>summary small{margin-left:auto;font-size:11.5px;font-weight:500;color:var(--muted);background:var(--field);padding:2px 8px;border-radius:999px;white-space:nowrap}
+.group>details>summary::after{content:"";width:6px;height:6px;border-right:2px solid #9aa1aa;border-bottom:2px solid #9aa1aa;transform:rotate(-45deg);margin:0 2px;flex:none;transition:transform .16s}
 .group>details[open]>summary::after{transform:rotate(45deg)}
-.ico{width:32px;height:32px;border-radius:9px;background:var(--tint);color:var(--green);display:grid;place-items:center;flex:none}.ico svg{width:19px;height:19px}
-.detail-body{padding:0 16px 18px}.detail-body>*+*{margin-top:12px}
-.sub>summary{font-size:13.5px;color:var(--green);font-weight:500;padding:4px 0}.sub .detail-body{padding:10px 0 0}
-.download-link{display:block;min-height:48px;padding:12px;border-radius:var(--r-s);background:var(--green);color:#fff;text-align:center;text-decoration:none;font-weight:600}.download-link.secondary-link{background:var(--tint);color:var(--green);font-size:14px}
+.group>details[open]>summary{border-bottom:1px solid var(--line)}
+.ico{width:30px;height:30px;border-radius:9px;background:var(--tint);color:var(--green);display:grid;place-items:center;flex:none}.ico svg{width:17px;height:17px}
+.detail-body{padding:12px 13px 13px}.detail-body>*+*{margin-top:10px}
+.sub>summary{font-size:12.5px;color:var(--green);font-weight:600;padding:2px 0}.sub .detail-body{padding:8px 0 0}
+.download-link{display:block;min-height:44px;padding:10px;border-radius:10px;background:var(--green);color:#fff;text-align:center;text-decoration:none;font-weight:600}.download-link.secondary-link{background:var(--tint);color:var(--green);font-size:13.5px}
 a{color:var(--green)}
-.file-pick{display:block;padding:14px;border:1.5px dashed #b9c6b9;border-radius:var(--r-s);background:var(--field)}.file-pick label{color:var(--ink);margin:0 0 8px}
-.file-pick input,.sub input[type=file]{display:block;width:100%;min-height:44px;font-size:14px;cursor:pointer}
-input::file-selector-button{min-height:40px;border:0;background:var(--green);color:#fff;padding:8px 14px;border-radius:9px;margin-right:10px;font:inherit;font-size:14px}
-.portrait-presets{border:0;padding:0;margin:0;min-width:0}.portrait-presets legend{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px;padding:0}
-.portrait-segments{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:4px;padding:4px;background:var(--field);border-radius:var(--r-s)}.portrait-segments label{position:relative;margin:0;min-width:0;cursor:pointer;color:var(--ink);font-weight:500}.portrait-segments input{position:absolute;opacity:0;width:1px;height:1px}.portrait-segments span{display:flex;align-items:center;justify-content:center;min-height:40px;padding:4px;font-size:13px;text-align:center;border-radius:9px}.portrait-segments input:checked+span{color:#fff;background:var(--green)}.portrait-segments input:focus-visible+span{outline:3px solid #4b8a62}
-.crop-layout{display:flex;align-items:flex-end;justify-content:center;gap:16px;margin-top:14px}#vp{position:relative;width:192px;height:300px;overflow:hidden;border-radius:10px;background:#dde5d7;touch-action:none}#pv{position:absolute;pointer-events:none;user-select:none;max-width:none}#binc{width:96px;height:150px;border-radius:6px;background:#07170f;image-rendering:pixelated}
-.caption{display:block;text-align:center;font-size:12px;color:var(--muted);font-weight:400;margin:6px 0 0}
-input[type=range]{width:100%;min-height:36px}.check{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:400;font-size:14px;margin:0}
+.file-pick{display:block;padding:10px 12px;border:1.5px dashed #bfd1c7;border-radius:12px;background:linear-gradient(180deg,#f8fbf9,#f2f5f2)}.file-pick label{color:var(--ink);margin:0 0 6px}
+.file-pick input,.sub input[type=file]{display:block;width:100%;min-height:38px;font-size:13px;cursor:pointer}
+input::file-selector-button{min-height:34px;border:0;background:var(--green);color:#fff;padding:6px 12px;border-radius:8px;margin-right:8px;font:inherit;font-size:13px;font-weight:600}
+.portrait-presets{border:0;padding:0;margin:0;min-width:0}.portrait-presets legend{font-size:12px;font-weight:650;color:var(--muted);margin-bottom:6px;padding:0}
+.portrait-segments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.portrait-segments.texture-segments{grid-template-columns:1fr 1fr 1.35fr}.portrait-segments label{position:relative;margin:0;min-width:0;cursor:pointer;color:var(--ink);font-weight:550}.portrait-segments input{position:absolute;opacity:0;width:1px;height:1px}.portrait-segments span{display:flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:3px 5px;font-size:12px;text-align:center;border-radius:9px;background:var(--field);border:1.5px solid transparent;transition:all .15s}.portrait-segments i{width:9px;height:9px;border-radius:99px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}.portrait-segments input:checked+span{color:#fff;background:var(--stage);border-color:var(--stage);font-weight:650}.portrait-segments input:focus-visible+span{outline:3px solid #3c8d6d}
+.crop-stage{margin-top:10px;padding:11px 10px 9px;border-radius:14px;background:linear-gradient(160deg,#1a1d24,#111318);border:1px solid rgba(255,255,255,.08)}
+.crop-layout{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:12px}
+.vp-wrap{position:relative;flex:none}
+#vp{position:relative;width:144px;height:207px;overflow:hidden;border-radius:10px;background:#0d1015;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 6px 16px rgba(0,0,0,.35);touch-action:none;cursor:grab}#vp:active{cursor:grabbing}
+#pv{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;pointer-events:none;user-select:none;max-width:none}
+.vp-guide{position:absolute;inset:8px;border:1px dashed rgba(255,255,255,.24);border-radius:6px;pointer-events:none}
+.device-card{flex:none;width:114px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:7px 8px;border-radius:12px;background:#20242d;border:1px solid rgba(255,255,255,.1)}
+.device-bar{width:100%;display:flex;align-items:center;gap:4px;font-size:9px;font-weight:700;letter-spacing:.08em;color:#8e97a4}.device-bar i{width:5px;height:5px;border-radius:50%;background:#34d399;flex:none}
+#binc{width:96px;height:138px;border-radius:5px;background:#07170f;image-rendering:pixelated;box-shadow:0 0 0 1px rgba(255,255,255,.1);transition:opacity .12s}#binc.is-pending{opacity:.62}
+.stage-hint{text-align:center;color:#939dab;font-size:11px;margin-top:8px;letter-spacing:.02em}
+.device-cap{margin:0;font-size:11px;color:#aeb7c2;font-weight:500}
+.caption{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin:0}
+.controls-card{margin-top:10px;padding:10px 12px;border-radius:13px;background:var(--field);border:1px solid var(--line);display:grid;gap:8px}
+.slider{display:grid;grid-template-columns:34px minmax(0,1fr) 68px;align-items:center;gap:8px;margin:0}.slider.is-muted{opacity:.48}.slider .caption{margin:0;text-align:left;color:var(--ink);font-size:12.5px}.slider-value{display:inline-flex;align-items:center;justify-content:flex-end;gap:3px}.slider-value input{width:50px;min-height:30px;padding:2px 5px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:13.5px;font-weight:650;text-align:right;font-variant-numeric:tabular-nums}.slider-unit{font-size:11.5px;color:var(--muted);width:11px}
+.slider input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y}
+.slider input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:#d6dad2}
+.slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:var(--green);border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.28)}
+.slider input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:#d6dad2;border:0}
+.slider input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--green);border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.28)}
+.slider-ticks{display:none}
+.check{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:500;font-size:13px;margin:0;padding-top:6px;border-top:1px solid var(--line);min-height:30px;cursor:pointer}.check input{width:17px;height:17px;margin:0;accent-color:var(--green)}
+@media(max-width:340px){.crop-stage{padding:9px 6px}.crop-layout{gap:8px}}
 #sharec{display:block;width:150px;height:200px;margin:0 auto;border-radius:8px;background:#fff;border:1px solid var(--line)}
 .saved{font-size:12.5px;color:var(--muted)}
 .card-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.card-thumb{width:54px;height:72px;object-fit:contain;background:var(--field);border-radius:6px;flex-shrink:0}.card-meta{flex:1;min-width:0}.card-meta p{margin:0 0 6px;font-size:13px;color:var(--muted)}.card-actions{display:flex;flex-wrap:wrap;gap:6px}.card-actions button{min-height:34px;padding:4px 10px;font-size:13px;border:0;border-radius:8px;background:var(--field);color:var(--ink)}.card-actions .remove{color:var(--error)}.card-empty{color:var(--muted);font-size:13px}
 .success-mark{width:64px;height:64px;color:var(--green);margin:40px 0 0}
 .recap strong{display:block;font-size:20px;font-weight:650;overflow-wrap:anywhere}.recap span{color:var(--muted);font-size:14px}
-@media(min-width:760px){.shell{padding-top:48px}}
+@media(min-width:760px){.shell{padding-top:36px}}
 @media(prefers-reduced-motion:no-preference){.primary,.secondary{transition:background .15s ease-out}}
 </style>
 </head>
 <body><main class="shell">
 <header class="brand"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#1f5c3f" d="M3 1h10v1h1v12h-1v1H3v-1H2V2h1z"/><path fill="#e6efe6" d="M5 4h6v1h1v4h-1v1H5V9H4V5h1z"/><path fill="#1f5c3f" d="M6 6h1v1H6zm3 0h1v1H9zM5 12h6v1H5z"/></svg>AI 护照
-<ol class="steps" aria-label="设置进度"><li id="progress1" aria-current="step">1 连接网络</li><li id="progress2">2 个人资料</li><li id="progress3">3 完成</li></ol></header>
+<ol class="steps" aria-label="设置进度"><li id="progress1">1 连接网络</li><li id="progress2">2 个人资料</li><li id="progress3">3 完成</li></ol></header>
 
-<section id="step1" aria-labelledby="title1">
+<div id="setupLoad"><p id="loadStatus" class="status" role="status">正在读取设备设置…</p><button id="retryLoad" class="secondary" type="button" hidden>重新读取</button></div>
+<section id="step1" aria-labelledby="title1" hidden>
 <h1 id="title1" tabindex="-1">连接 Wi-Fi</h1>
 <p class="intro">仅支持 2.4 GHz · iPhone 热点请开启“最大兼容性”</p>
 <div class="card">
@@ -84,14 +106,14 @@ input[type=range]{width:100%;min-height:36px}.check{display:flex;align-items:cen
 <div class="field" id="savedField" hidden><label for="savedNetwork">已保存的 Wi-Fi</label><select id="savedNetwork"><option value="">自动选择附近已保存的网络</option></select></div>
 </div>
 <button class="text-button" id="manualToggle" type="button" aria-expanded="false">找不到网络？手动输入</button>
-<div id="networkStatus" class="status" role="status" aria-live="polite">正在读取设备状态…</div>
-<div class="actions"><button id="connect" class="primary" type="button" disabled>连接并继续</button><button id="reuse" class="secondary" type="button" hidden>连接已保存的 Wi-Fi</button><button id="keepSaved" class="text-button center" type="button" hidden>暂不联网，只修改资料</button></div>
+<div id="networkStatus" class="status" role="status" aria-live="polite"></div>
+<div class="actions"><button id="connect" class="primary" type="button" disabled>连接并继续</button><button id="reuse" class="secondary" type="button" hidden>连接已保存的 Wi-Fi</button><button id="keepSaved" class="text-button center" type="button" hidden>返回个人资料</button></div>
 <p class="note">手机提示“无互联网”时，选择继续使用此网络</p>
 </section>
 
 <section id="step2" aria-labelledby="title2" hidden>
-<h1 id="title2" tabindex="-1">个人资料</h1>
-<div class="connection"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.8"/><path d="m6 10 3 3 5-6" stroke="currentColor" stroke-width="1.8"/></svg><span id="connectionSummary">网络已就绪</span></div>
+<div class="page-head"><h1 id="title2" tabindex="-1">个人资料</h1><button id="back" class="text-button" type="button">Wi-Fi 设置</button></div>
+<p id="connectionSummary" class="intro"></p>
 <p class="intro">以下均可选填，以后也能修改</p>
 <div class="card">
 <div class="field"><label for="name">名字</label><input id="name" type="text" maxlength="9" autocomplete="nickname" placeholder="显示在首页"></div>
@@ -113,14 +135,19 @@ input[type=range]{width:100%;min-height:36px}.check{display:flex;align-items:cen
 <div class="file-pick"><label for="file">选择一张清晰的人像</label><input type="file" id="file" name="portrait" accept="image/*" aria-describedby="avatarPickerHelp"></div>
 <details class="sub picker-help"><summary>选图没有反应？</summary><div class="detail-body"><label for="fileFallback">从文件选择</label><input type="file" id="fileFallback" name="portraitFile" aria-describedby="avatarPickerHelp"><p id="avatarPickerHelp" class="help">支持 JPEG、PNG。仍打不开时，用系统浏览器访问 192.168.4.1</p></div></details>
 <div id="photoTools" class="photo-tools" hidden>
-<fieldset class="portrait-presets"><legend>风格</legend><div class="portrait-segments">
-<label><input type="radio" name="portraitPreset" id="portraitPresetDot" value="1"><span>点阵</span></label>
-<label><input type="radio" name="portraitPreset" id="portraitPresetFlat" value="2"><span>平涂</span></label>
-<label><input type="radio" name="portraitPreset" id="portraitPresetHybrid" value="3" checked><span>平涂＋点阵</span></label>
+<fieldset class="portrait-presets"><legend>风格</legend><div class="portrait-segments" id="portraitStyles"></div></fieldset>
+<fieldset class="portrait-presets" id="portraitTextureRow" hidden><legend>效果</legend><div class="portrait-segments texture-segments">
+<label><input type="radio" name="portraitTexture" id="portraitTextureDot" value="1"><span>点阵</span></label>
+<label><input type="radio" name="portraitTexture" id="portraitTextureFlat" value="2"><span>平涂</span></label>
+<label><input type="radio" name="portraitTexture" id="portraitTextureHybrid" value="3" checked><span>平涂＋点阵</span></label>
 </div></fieldset>
-<div class="crop-layout"><div id="vp" style="height:276px"><img id="pv" alt="人像取景预览"></div><div><canvas id="binc" width="96" height="138" style="height:138px" aria-label="设备人像预览"></canvas><p class="caption">设备效果</p></div></div>
-<label for="zm" class="caption">缩放</label><input type="range" id="zm" min="100" max="400" value="100"><label for="portraitBrightness" class="caption">明暗</label><input type="range" id="portraitBrightness" min="-48" max="48" value="0">
-<label class="check"><input type="checkbox" id="portraitBackground"> 去除纯色背景</label></div>
+<div class="crop-stage"><div class="crop-layout"><div class="vp-wrap"><div id="vp"><img id="pv" alt="人像取景预览"><div class="vp-guide" aria-hidden="true"></div></div></div><div class="device-card"><div class="device-bar"><i></i><span>PASSPORT</span></div><canvas id="binc" width="96" height="138" aria-label="设备人像预览"></canvas><p class="device-cap">设备实效</p></div></div><p class="stage-hint">拖动或双指缩放 · 松手刷新</p></div>
+<div class="controls-card">
+<div class="slider"><label for="zm" class="caption">缩放</label><input type="range" id="zm" min="100" max="400" step="10" value="100"><span class="slider-value"><input type="number" id="zmValue" min="100" max="400" step="10" value="100" inputmode="numeric" aria-label="缩放数值"><span class="slider-unit">%</span></span><div class="slider-ticks" id="zmTicks" aria-hidden="true"></div></div>
+<div class="slider"><label for="portraitBrightness" class="caption">明暗</label><input type="range" id="portraitBrightness" min="-48" max="48" step="8" value="0"><span class="slider-value"><input type="number" id="portraitBrightnessValue" min="-48" max="48" step="8" value="0" inputmode="numeric" aria-label="明暗数值"><span class="slider-unit"></span></span><div class="slider-ticks" id="portraitBrightnessTicks" aria-hidden="true"></div></div>
+<div class="slider" id="portraitColorRow"><label for="portraitColor" class="caption">颜色</label><input type="range" id="portraitColor" min="0" max="100" step="10" value="100"><span class="slider-value"><input type="number" id="portraitColorValue" min="0" max="100" step="10" value="100" inputmode="numeric" aria-label="颜色保留度"><span class="slider-unit">%</span></span><div class="slider-ticks" id="portraitColorTicks" aria-hidden="true"></div></div>
+<label class="check"><input type="checkbox" id="portraitBackground"> 去除纯色背景</label>
+</div></div>
 <p id="avatarStatus" class="status" role="status"></p></div></details>
 
 <details id="cardSection"><summary><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.6 1.7-2.4 3-2.4s2.4.8 3 2.4M14.5 10h3.5M14.5 13.5h3.5"/></svg></span>随身名片<small id="shareState">最多 6 张</small></summary><div class="detail-body">
@@ -146,7 +173,7 @@ input[type=range]{width:100%;min-height:36px}.check{display:flex;align-items:cen
 </div>
 
 <div id="saveStatus" class="status" role="status" aria-live="polite"></div>
-<div class="actions"><button id="save" class="primary" type="button">保存并完成</button><button id="back" class="text-button center" type="button">返回网络设置</button></div>
+<div class="actions"><button id="save" class="primary" type="button">保存并完成</button></div>
 </section>
 
 <section id="step3" class="complete" aria-labelledby="title3" hidden>
@@ -163,7 +190,7 @@ if(!window.__T)window.__T=(document.cookie.match(/(?:^|;\s*)pt=(\d+)/)||[])[1]||
 const $=id=>document.getElementById(id);
 const say=(id,text,error=false)=>{const el=$(id);el.textContent=text;el.dataset.error=String(error)};
 const bytes=s=>new TextEncoder().encode(s).length;
-let page=1,manual=false,busy=false,hasSaved=false,verified=false,pollTimer=null,polls=0;
+let page=0,manual=false,busy=false,hasSaved=false,verified=false,pollTimer=null,polls=0;
 let scanTimer=null,scanRound=0,scanning=false;
 // Directory is served from this device, including while the phone has no Internet.
 let cities=[],loadedProfile={},cityCatalogLoaded=false;
@@ -199,8 +226,11 @@ async function api(path,body){
  let r,j={};
  try{
   r=await fetch(path+(path.includes('?')?'&':'?')+'t='+encodeURIComponent(window.__T||''),options);
-  try{j=await r.json()}catch(e){if(controller.signal.aborted)throw e}
- }catch(e){e.path=path;throw e}finally{clearTimeout(timer)}
+  try{j=await r.json()}catch(e){if(r.ok||controller.signal.aborted)throw e}
+ }catch{
+  const error=new Error('未收到设备响应。请确认手机仍连接设备热点。');
+  error.path=path;throw error;
+ }finally{clearTimeout(timer)}
  if(!r.ok){
   const errors={
    unauthorized:'设置页面已失效，请刷新后重试。',saved_not_found:'附近暂未发现可用的已保存网络。请选择指定网络重试，或只修改个人资料。',
@@ -214,9 +244,17 @@ async function api(path,body){
  }
  return j;
 }
-function step(n){page=n;if(n!==1)clearTimeout(scanTimer);for(let i=1;i<=3;i++){ $('step'+i).hidden=i!==n;const p=$('progress'+i);if(i===n)p.setAttribute('aria-current','step');else p.removeAttribute('aria-current');p.classList.toggle('done',i<n)}$('title'+n).focus({preventScroll:true});window.scrollTo(0,0)}
+function step(n){page=n;$('setupLoad').hidden=true;if(n!==1)clearTimeout(scanTimer);for(let i=1;i<=3;i++){ $('step'+i).hidden=i!==n;const p=$('progress'+i);if(i===n)p.setAttribute('aria-current','step');else p.removeAttribute('aria-current');p.classList.toggle('done',i<n)}$('title'+n).focus({preventScroll:true});window.scrollTo(0,0)}
 function lockNetwork(lock){busy=lock;if(lock)clearTimeout(scanTimer);for(const id of ['connect','reuse','keepSaved','refresh','network','savedNetwork','ssid','password','manualToggle'])$(id).disabled=lock;$('network').disabled=lock||manual;$('connect').textContent=lock?'正在连接…':'连接并继续'}
-function networkReady(text){verified=true;lockNetwork(false);$('password').value='';$('connectionSummary').textContent=text;step(2)}
+function showProfile(){
+ if(!verified&&!hasSaved)return;
+ if(!verified)$('connectionSummary').textContent='保留已保存的 Wi-Fi，完成后自动重连。';
+ step(2);
+}
+function networkReady(text){
+ verified=true;lockNetwork(false);$('password').value='';$('keepSaved').hidden=false;
+ $('connectionSummary').textContent=text;say('networkStatus',text);showProfile();
+}
 async function scan(reset=true){
  if(scanning||busy||page!==1)return;
  clearTimeout(scanTimer);if(reset)scanRound=0;scanRound++;scanning=true;
@@ -251,9 +289,30 @@ $('refresh').onclick=()=>scan();
 $('manualToggle').onclick=()=>{manual=!manual;$('manualField').hidden=!manual;$('manualToggle').setAttribute('aria-expanded',String(manual));$('manualToggle').textContent=manual?'返回附近的网络':'找不到网络？手动输入';$('network').disabled=manual;if(manual)$('ssid').focus()};
 $('network').onchange=()=>{const open=$('network').selectedOptions[0]?.dataset.secure==='false';$('passwordHelp').textContent=open?'开放网络，无需密码':'';if(open)$('password').value=''};
 $('showPassword').onclick=()=>{const visible=$('password').type==='password';$('password').type=visible?'text':'password';$('showPassword').textContent=visible?'隐藏':'显示';$('showPassword').setAttribute('aria-label',visible?'隐藏 Wi-Fi 密码':'显示 Wi-Fi 密码')};
-async function poll(){polls++;try{const state=await api('/api/setup');if(state.finishing){step(3);return}if(state.state==='connected'){networkReady('已连接 '+state.ssid);return}if(state.state==='failed'){lockNetwork(false);say('networkStatus','连接未成功。请检查密码、路由器是否开启，以及是否为 2.4 GHz 网络，然后重试。',true);return}say('networkStatus','正在连接'+(state.ssid?' '+state.ssid:' Wi-Fi')+'，请保持连接设备热点。')}catch(e){say('networkStatus','连接过程中热点可能短暂断开。请重新连接设备热点，此页面会继续检查。',true)}if(polls<180)pollTimer=setTimeout(poll,1500);else{lockNetwork(false);say('networkStatus','暂时联系不到设备。请连接设备热点后刷新页面，查看连接结果。',true)}}
-async function connect(saved=false){const ssid=manual?$('ssid').value:$('network').value,password=$('password').value;if(!saved){if(!ssid||bytes(ssid)>32){say('networkStatus','请选择 Wi-Fi，或输入不超过 32 字节的网络名称。',true);return}const n=bytes(password);if(n!==0&&(n<8||n>63)&&!/^[0-9a-fA-F]{64}$/.test(password)){say('networkStatus','Wi-Fi 密码通常为 8–63 字节，请检查后重试。',true);return}}clearTimeout(pollTimer);polls=0;verified=false;lockNetwork(true);say('networkStatus','正在连接，稍后会自动进入个人资料。');try{await api('/api/connect',{...(saved?{saved:true,ssid:$('savedNetwork').value}:{ssid,password}),epoch:Math.floor(Date.now()/1000),tz_minutes:-new Date().getTimezoneOffset()});}catch(e){if(e.code&&e.code!=='busy'){lockNetwork(false);say('networkStatus',e.message,true);return}say('networkStatus','正在确认设备是否已收到请求，请保持热点连接。')}pollTimer=setTimeout(poll,1000)}
-$('connect').onclick=()=>connect();$('reuse').onclick=()=>connect(true);$('keepSaved').onclick=()=>{$('connectionSummary').textContent='仅修改资料，完成后自动重连已保存网络';step(2)};$('back').onclick=()=>step(1);
+const connectionFailed='连接未成功。请检查密码、路由器是否开启，以及是否为 2.4 GHz 网络，然后重试。';
+async function poll(){
+ polls++;
+ try{
+  const state=await api('/api/setup');
+  if(state.finishing){step(3);return}
+  if(state.state==='connected'){networkReady('已连接 '+state.ssid);return}
+  if(state.state==='failed'||state.state==='idle'){
+   lockNetwork(false);
+   say('networkStatus',state.state==='failed'?connectionFailed:'设备尚未开始连接。请确认手机连着设备热点，再点连接。',true);
+   return;
+  }
+  say('networkStatus','正在连接'+(state.ssid?' '+state.ssid:' Wi-Fi')+'，请保持连接设备热点。');
+ }catch{say('networkStatus','连接过程中热点可能短暂断开。请重新连接设备热点，此页面会继续检查。',true)}
+ if(polls<180)pollTimer=setTimeout(poll,1500);
+ else{lockNetwork(false);say('networkStatus','暂时联系不到设备。请连接设备热点后刷新页面，查看连接结果。',true)}
+}
+async function connect(saved=false){const ssid=manual?$('ssid').value:$('network').value,password=$('password').value;if(!saved){if(!ssid||bytes(ssid)>32){say('networkStatus','请选择 Wi-Fi，或输入不超过 32 字节的网络名称。',true);return}const n=bytes(password);if(n!==0&&(n<8||n>63)&&!/^[0-9a-fA-F]{64}$/.test(password)){say('networkStatus','Wi-Fi 密码通常为 8–63 字节，请检查后重试。',true);return}}clearTimeout(pollTimer);polls=0;verified=false;$('keepSaved').hidden=!hasSaved;lockNetwork(true);say('networkStatus','正在连接，稍后会自动进入个人资料。');try{await api('/api/connect',{...(saved?{saved:true,ssid:$('savedNetwork').value}:{ssid,password}),epoch:Math.floor(Date.now()/1000),tz_minutes:-new Date().getTimezoneOffset()});}catch(e){if(e.code&&e.code!=='busy'){lockNetwork(false);say('networkStatus',e.message,true);return}say('networkStatus','正在确认设备是否已收到请求，请保持热点连接。')}pollTimer=setTimeout(poll,1000)}
+$('connect').onclick=()=>connect();$('reuse').onclick=()=>connect(true);$('keepSaved').onclick=showProfile;
+$('back').onclick=()=>{
+ cancelLocation();step(1);
+ say('networkStatus',verified?$('connectionSummary').textContent:'');
+ return scan();
+};
 let museConfigured=false,musePaired=false,museSaving=false,museLoaded=false,museLoading=null,museProxyEdited=false;
 let savedMuseHost='',savedMusePort=0;
 function lockMuse(){for(const id of ['saveMuse','useSavedMuse','retryMuse','museToken','museProxyHost','museProxyPort'])$(id).disabled=museSaving||!!museLoading}
@@ -305,13 +364,23 @@ $('retryMuse').onclick=()=>loadMuse();$('useSavedMuse').onclick=()=>loadMuse(tru
 $('museSection').ontoggle=()=>{if($('museSection').open&&!museLoaded)return loadMuse()};
 
 // Portrait cropping happens on the phone, preserving the device's small memory budget.
-const VP={w:192,h:276},PORTRAIT={w:96,h:138};let portraitPalette=[0x03120b,0x3a5b45,0x719c80,0xa8edbb],portraitSubjectPalette=[0x254d36,0x4b8060,0x80b795,0xa8edbb];let zoom=1,ox=0,oy=0,base=1,portrait=null,shareImg=null,imageLoading=0,portraitPreset=3,portraitSampleCache=null,portraitPreparedCache=null;
+const VP={w:144,h:207},PORTRAIT={w:96,h:138};let portraitPalette=[0x03120b,0x3a5b45,0x719c80,0xa8edbb],portraitStyles=[],portraitStyleInputs=[];let zoom=1,ox=0,oy=0,base=1,portrait=null,portraitSource=null,portraitSourceScale=1,portraitSampleCanvas=null,portraitSampleCtx=null,previewTimer=null,shareImg=null,imageLoading=0,portraitStyle=0,portraitSampleCache=null,portraitPreparedCache=null;
 const CARD_MAX=6,CARD_BYTES=24576;let cards=[],cardsDirty=false,cardsReady=false,cardBusy=false,replaceSlot=null,cardStorage=null;
-function clamp(){if(!portrait)return;const s=base*zoom;ox=Math.min(0,Math.max(VP.w-portrait.naturalWidth*s,ox));oy=Math.min(0,Math.max(VP.h-portrait.naturalHeight*s,oy));$('pv').style.width=portrait.naturalWidth*s+'px';$('pv').style.left=ox+'px';$('pv').style.top=oy+'px'}
+function clamp(){
+ if(!portrait)return;
+ const s=base*zoom,pv=$('pv');
+ ox=Math.min(0,Math.max(VP.w-portrait.naturalWidth*s,ox));
+ oy=Math.min(0,Math.max(VP.h-portrait.naturalHeight*s,oy));
+ if(pv._b!==base){pv._b=base;pv.style.width=portrait.naturalWidth*base+'px';pv.style.height=portrait.naturalHeight*base+'px'}
+ pv.style.transform=`translate3d(${ox}px,${oy}px,0) scale(${zoom})`;
+}
 function portraitPixels(){
  const key=[zoom,ox,oy,base].join(',');if(portraitSampleCache?.image===portrait&&portraitSampleCache.key===key)return portraitSampleCache.data;
- const c=document.createElement('canvas');c.width=PORTRAIT.w;c.height=PORTRAIT.h;const g=c.getContext('2d'),s=base*zoom;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(portrait,-ox/s,-oy/s,VP.w/s,VP.h/s,0,0,c.width,c.height);
- const data=g.getImageData(0,0,c.width,c.height).data;portraitSampleCache={image:portrait,key,data};return data;
+ if(!portraitSampleCanvas){portraitSampleCanvas=document.createElement('canvas');portraitSampleCanvas.width=PORTRAIT.w;portraitSampleCanvas.height=PORTRAIT.h;portraitSampleCtx=portraitSampleCanvas.getContext('2d');portraitSampleCtx.imageSmoothingEnabled=true;portraitSampleCtx.imageSmoothingQuality='high'}
+ const src=portraitSource||portrait,k=portraitSource?portraitSourceScale:1,s=base*zoom;
+ portraitSampleCtx.clearRect?.(0,0,PORTRAIT.w,PORTRAIT.h);
+ portraitSampleCtx.drawImage(src,(-ox/s)*k,(-oy/s)*k,(VP.w/s)*k,(VP.h/s)*k,0,0,PORTRAIT.w,PORTRAIT.h);
+ const data=portraitSampleCtx.getImageData(0,0,PORTRAIT.w,PORTRAIT.h).data;portraitSampleCache={image:portrait,key,data};return data;
 }
 function portraitLocalContrast(lum,mask,w,h){
  if(w<12||h<16)return lum;
@@ -332,10 +401,9 @@ function portraitLocalContrast(lum,mask,w,h){
   out[p]=Math.round(v*.8+local*.2);
  }return out;
 }
-function portraitPrepare(data,w,h,removeBackground){
- if(portraitPreparedCache?.data===data&&portraitPreparedCache.removeBackground===removeBackground&&portraitPreparedCache.w===w&&portraitPreparedCache.h===h)return portraitPreparedCache;
- const count=w*h,background=new Uint8Array(count),lum=new Uint8Array(count),hist=new Uint32Array(256),mask=new Uint8Array(count);
- for(let p=0;p<count;p++){const i=p*4;lum[p]=(data[i]*77+data[i+1]*151+data[i+2]*28)>>8;if(data[i+3]<128)background[p]=1}
+function portraitBackgroundMask(data,w,h,removeBackground){
+ const count=w*h,background=new Uint8Array(count),mask=new Uint8Array(count);
+ for(let p=0;p<count;p++)if(data[p*4+3]<128)background[p]=1;
  if(removeBackground){
   const border=[];for(let x=0;x<w;x++){border.push(x,(h-1)*w+x)}for(let y=1;y<h-1;y++){border.push(y*w,y*w+w-1)}
   const center=[0,1,2].map(c=>{const values=border.map(p=>data[p*4+c]).sort((a,b)=>a-b);return values[values.length>>1]});
@@ -346,43 +414,145 @@ function portraitPrepare(data,w,h,removeBackground){
    border.forEach(visit);while(head<tail){const p=queue[head++],x=p%w;if(x)visit(p-1);if(x<w-1)visit(p+1);if(p>=w)visit(p-w);if(p<count-w)visit(p+w)}
   }
  }
- // Small bilateral kernel removes weak texture while retaining high-contrast eyes and glasses.
- const range=Float32Array.from({length:256},(_,i)=>Math.exp(-i*i/(2*24*24))),kernel=[];
- for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)kernel.push([dx,dy,Math.exp(-(dx*dx+dy*dy)/(2*1.2*1.2))]);
+ for(let p=0;p<count;p++)if(!background[p])mask[p]=1;
+ return mask;
+}
+function portraitPrepare(data,w,h,removeBackground){
+ if(portraitPreparedCache?.data===data&&portraitPreparedCache.removeBackground===removeBackground&&portraitPreparedCache.w===w&&portraitPreparedCache.h===h)return portraitPreparedCache;
+ const range=portraitPrepare._r||(portraitPrepare._r=Float32Array.from({length:256},(_,i)=>Math.exp(-i*i/(2*24*24))));
+ let kDx=portraitPrepare._dx,kDy=portraitPrepare._dy,kSp=portraitPrepare._sp;
+ if(!kDx){kDx=portraitPrepare._dx=new Int8Array(25);kDy=portraitPrepare._dy=new Int8Array(25);kSp=portraitPrepare._sp=new Float32Array(25);let n=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){kDx[n]=dx;kDy[n]=dy;kSp[n]=Math.exp(-(dx*dx+dy*dy)/(2*1.2*1.2));n++}}
+ const count=w*h,mask=portraitBackgroundMask(data,w,h,removeBackground),lum=new Uint8Array(count),hist=new Uint32Array(256);
+ for(let p=0;p<count;p++){const i=p*4;lum[p]=(data[i]*77+data[i+1]*151+data[i+2]*28)>>8}
  const smooth=new Uint8Array(count);let used=0;
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=y*w+x;if(background[p])continue;let total=0,weight=0;
-  for(const [dx,dy,spatial] of kernel){const xx=x+dx,yy=y+dy;if(xx<0||xx>=w||yy<0||yy>=h)continue;const q=yy*w+xx;if(background[q])continue;const k=spatial*range[Math.abs(lum[q]-lum[p])];total+=lum[q]*k;weight+=k}
-  smooth[p]=Math.round(total/weight);hist[smooth[p]]++;mask[p]=1;used++;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=y*w+x;if(!mask[p])continue;let total=0,weight=0;const lp=lum[p];
+  for(let k=0;k<25;k++){const xx=x+kDx[k],yy=y+kDy[k];if(xx<0||xx>=w||yy<0||yy>=h)continue;const q=yy*w+xx;if(!mask[q])continue;const wt=kSp[k]*range[Math.abs(lum[q]-lp)];total+=lum[q]*wt;weight+=wt}
+  smooth[p]=Math.round(total/weight);hist[smooth[p]]++;used++;
  }
  const percentile=part=>{let n=0;for(let v=0;v<256;v++){n+=hist[v];if(n>=Math.max(1,used*part))return v}return 255};
  let low=percentile(.02),high=percentile(.98);if(high-low<40){low=0;high=255}
  for(let p=0;p<count;p++)smooth[p]=Math.max(0,Math.min(255,Math.round((smooth[p]-low)*255/(high-low))));
  portraitPreparedCache={data,w,h,removeBackground,mask,gray:portraitLocalContrast(smooth,mask,w,h)};return portraitPreparedCache;
 }
-function portraitLevels(data,w,h,removeBackground,brightness,preset=3){
- const {gray,mask}=portraitPrepare(data,w,h,removeBackground),levels=new Uint8Array(w*h),bayer=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
- for(let p=0;p<levels.length;p++)if(mask[p]){
-  const x=p%w,y=Math.floor(p/w),v=Math.max(0,Math.min(255,gray[p]+brightness)),t=(bayer[(y%4)*4+x%4]+.5)/16;
-  if(preset===1){const edge=(x>0&&!mask[p-1])||(x<w-1&&!mask[p+1])||(y>0&&!mask[p-w])||(y<h-1&&!mask[p+w]);levels[p]=.13+.78*(v/255)**.95>t||(edge&&(x+y)%3===0)?3:0}
-  else{const value=v+(preset===3?(t-.5)*34:0);levels[p]=value<57?0:value<124?1:value<190?2:3}
- }return {levels,mask};
+let portraitTexture=3;
+function portraitOriginalPixels(data,w,h,removeBackground,brightness,retention){
+ const mask=portraitBackgroundMask(data,w,h,removeBackground),count=w*h,rgb565=new Uint16Array(count),keep=retention/100;
+ for(let p=0;p<count;p++)if(mask[p]){
+  const i=p*4,r=data[i],g=data[i+1],b=data[i+2],y=(r*77+g*151+b*28)>>8,v=Math.max(0,Math.min(255,y+brightness));
+  const rr=Math.max(0,Math.min(255,Math.round(v+(r-y)*keep))),gg=Math.max(0,Math.min(255,Math.round(v+(g-y)*keep))),bb=Math.max(0,Math.min(255,Math.round(v+(b-y)*keep)));
+  rgb565[p]=((rr&0xf8)<<8)|((gg&0xfc)<<3)|(bb>>3);
+ }
+ return {rgb565,mask};
+}
+function portraitThemePixels(tone,mask,w,h,style,texture=portraitTexture){
+ const entry=portraitStyles.find(s=>s.id===style),colors=entry?.palette?.length===4?entry.palette:portraitPalette,palette=new Uint32Array(16),indices=new Uint8Array(tone.length),bayer=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+ for(let i=0;i<4;i++)palette[i+1]=colors[i];
+ for(let p=0;p<tone.length;p++)if(mask[p]){
+  const x=p%w,y=(p/w)|0,t=(bayer[(y%4)*4+x%4]+.5)/16;
+  if(texture===1){const edge=(x>0&&!mask[p-1])||(x<w-1&&!mask[p+1])||(y>0&&!mask[p-w])||(y<h-1&&!mask[p+w]);indices[p]=.13+.78*(tone[p]/255)**.95>t||(edge&&(x+y)%3===0)?4:0}
+  else{const v=tone[p]+(texture===3?(t-.5)*34:0);indices[p]=(v<57?0:v<124?1:v<190?2:3)+1}
+ }
+ return {indices,palette};
+}
+function portraitPixelsForDevice(data,w,h,removeBackground,brightness,retention,style,texture=portraitTexture){
+ const {gray,mask}=portraitPrepare(data,w,h,removeBackground),tone=new Uint8Array(w*h);
+ for(let p=0;p<tone.length;p++)if(mask[p])tone[p]=Math.max(0,Math.min(255,gray[p]+brightness));
+ return portraitThemePixels(tone,mask,w,h,style,texture);
 }
 function portraitPacked(){
- const {levels,mask}=portraitLevels(portraitPixels(),PORTRAIT.w,PORTRAIT.h,$('portraitBackground').checked,Number($('portraitBrightness').value)||0,portraitPreset),count=PORTRAIT.w*PORTRAIT.h,packed=new Uint8Array(8+count/4+count/8);
- packed.set([80,84,51,53,portraitPreset,0,0,0]);for(let p=0;p<count;p++){packed[8+(p>>2)]|=levels[p]<<(6-2*(p&3));if(mask[p])packed[8+count/4+(p>>3)]|=128>>(p&7)}return packed;
+ const retention=Math.max(0,Math.min(100,Math.round(Number($('portraitColor').value)||0))),count=PORTRAIT.w*PORTRAIT.h,removeBackground=$('portraitBackground').checked,brightness=Number($('portraitBrightness').value)||0;
+ if(portraitStyle===0){
+  const {rgb565,mask}=portraitOriginalPixels(portraitPixels(),PORTRAIT.w,PORTRAIT.h,removeBackground,brightness,retention),baseOff=8+count*2,packed=new Uint8Array(baseOff+(count>>3));
+  packed.set([80,84,51,55,0,retention,0,0]);
+  for(let p=0;p<count;p++){const v=rgb565[p];packed[8+p*2]=v&255;packed[9+p*2]=v>>8;if(mask[p])packed[baseOff+(p>>3)]|=128>>(p&7)}
+  return packed;
+ }
+ const {indices,palette}=portraitPixelsForDevice(portraitPixels(),PORTRAIT.w,PORTRAIT.h,removeBackground,brightness,retention,portraitStyle,portraitTexture),packed=new Uint8Array(40+count/2);
+ packed.set([80,84,51,54,portraitStyle,retention,0,0]);
+ for(let i=1;i<16;i++){const c=palette[i],v=((((c>>16)&0xf8)<<8)|(((c>>8)&0xfc)<<3)|((c&0xff)>>3));packed[8+(i-1)*2]=v&255;packed[9+(i-1)*2]=v>>8}
+ for(let p=0;p<count;p++)packed[40+(p>>1)]|=indices[p]<<(p&1?0:4);
+ return packed;
 }
 function portraitColor(packed,p){
- const count=PORTRAIT.w*PORTRAIT.h,visible=packed[8+count/4+(p>>3)]&(128>>(p&7)),level=(packed[8+(p>>2)]>>(6-2*(p&3)))&3;
- return !visible||(packed[4]===1&&!level)?portraitPalette[0]:portraitSubjectPalette[level];
+ let o=0;
+ if(packed[3]===55){
+  if(!(packed[8+PORTRAIT.w*PORTRAIT.h*2+(p>>3)]&(128>>(p&7))))return portraitPalette[0];
+  o=8+p*2;
+ }else{
+  const index=(packed[40+(p>>1)]>>(p&1?0:4))&15;
+  if(!index)return portraitPalette[0];
+  o=8+(index-1)*2;
+ }
+ const c=packed[o]|(packed[o+1]<<8),r=(c>>11)&31,g=(c>>5)&63,b=c&31;
+ return (Math.round(r*255/31)<<16)|(Math.round(g*255/63)<<8)|Math.round(b*255/31);
 }
-function previewPortrait(){if(!portrait)return;const packed=portraitPacked(),g=$('binc').getContext('2d'),o=g.createImageData(PORTRAIT.w,PORTRAIT.h);for(let p=0;p<PORTRAIT.w*PORTRAIT.h;p++){const color=portraitColor(packed,p),i=p*4;o.data[i]=color>>16;o.data[i+1]=(color>>8)&255;o.data[i+2]=color&255;o.data[i+3]=255}g.putImageData(o,0,0)}
-function setPortraitPreset(value){portraitPreset=[1,2,3].includes(value)?value:3;for(const [i,id] of ['portraitPresetDot','portraitPresetFlat','portraitPresetHybrid'].entries())$(id).checked=portraitPreset===i+1;previewPortrait()}
-for(const [i,id] of ['portraitPresetDot','portraitPresetFlat','portraitPresetHybrid'].entries())$(id).onchange=()=>{if($(id).checked)setPortraitPreset(i+1)};
-$('portraitBrightness').oninput=previewPortrait;$('portraitBackground').onchange=previewPortrait;
+function previewPortrait(){if(typeof clearPreviewTimer==='function')clearPreviewTimer();$('binc')?.classList?.toggle('is-pending',false);if(!portrait)return;const packed=portraitPacked(),g=$('binc').getContext('2d'),o=g.createImageData(PORTRAIT.w,PORTRAIT.h);for(let p=0;p<PORTRAIT.w*PORTRAIT.h;p++){const color=portraitColor(packed,p),i=p*4;o.data[i]=color>>16;o.data[i+1]=(color>>8)&255;o.data[i+2]=color&255;o.data[i+3]=255}g.putImageData(o,0,0)}
+function renderPortraitStyles(){
+ const box=$('portraitStyles');if(!box)return;
+ const hex=v=>'#'+v.toString(16).padStart(6,'0');
+ box.replaceChildren();portraitStyleInputs=[];
+ for(const style of portraitStyles){
+  const label=document.createElement('label'),input=document.createElement('input'),text=document.createElement('span'),dot=document.createElement('i'),name=document.createElement('b');
+  input.type='radio';input.name='portraitStyle';input.value=String(style.id);input.id='portraitStyle'+style.id;
+  input.checked=style.id===portraitStyle;
+  input.onchange=()=>{if(input.checked)setPortraitStyle(style.id)};
+  dot.style.background=style.id===0?'conic-gradient(#ff6b35,#fbbf24,#34d399,#38bdf8,#c084fc,#ff6b35)':`linear-gradient(135deg,${hex(style.palette[1])},${hex(style.palette[3])})`;
+  name.textContent=style.label;name.style.fontWeight='inherit';
+  text.appendChild(dot);text.appendChild(name);
+  label.appendChild(input);label.appendChild(text);box.appendChild(label);portraitStyleInputs.push(input);
+ }
+}
+function setPortraitStyle(value){
+ const id=Number(value),match=portraitStyles.find(style=>style.id===id);
+ portraitStyle=match?match.id:0;
+ for(const input of portraitStyleInputs)input.checked=Number(input.value)===portraitStyle;
+ const texRow=$('portraitTextureRow');if(texRow)texRow.hidden=portraitStyle===0;
+ const colorRow=$('portraitColorRow');if(colorRow)colorRow.hidden=portraitStyle>0;
+ previewPortrait();
+}
+function setPortraitTexture(value){
+ const id=Number(value);
+ portraitTexture=[1,2,3].includes(id)?id:3;
+ for(const [i,elId] of ['portraitTextureDot','portraitTextureFlat','portraitTextureHybrid'].entries()){const el=$(elId);if(el)el.checked=portraitTexture===i+1}
+ previewPortrait();
+}
+$('portraitBrightness').oninput=()=>schedulePreview(80);$('portraitBrightness').onchange=previewPortrait;
+$('portraitColor').oninput=()=>schedulePreview(80);$('portraitColor').onchange=previewPortrait;
+$('portraitBackground').onchange=previewPortrait;
 async function imageFile(input){const file=input.files[0];if(!file)return null;if(!file.size)throw new Error('图片文件为空，请重新选择。');if(file.size>20*1024*1024)throw new Error('图片超过 20 MB，请选择较小的图片。');const url=URL.createObjectURL(file);let timer;imageLoading++;try{const img=new Image();await new Promise((resolve,reject)=>{timer=setTimeout(()=>reject(new Error('读取图片超时，请将图片保存到手机本地后重试。')),15000);img.onload=resolve;img.onerror=()=>reject(new Error('无法读取图片，请换一张 JPEG 或 PNG 图片。'));img.src=url});if(!img.naturalWidth||!img.naturalHeight)throw new Error('图片尺寸无效，请重新选择。');return img}catch(e){URL.revokeObjectURL(url);throw e}finally{clearTimeout(timer);imageLoading--}}
-async function selectPortrait(input){say('avatarStatus','正在读取图片…');try{const img=await imageFile(input);if(!img){say('avatarStatus',portrait?'已保留之前选择的人像。':'未选择图片。');return}if(portrait)URL.revokeObjectURL(portrait.src);portrait=img;$('pv').src=img.src;base=Math.max(VP.w/img.naturalWidth,VP.h/img.naturalHeight);zoom=1;$('zm').value=100;ox=(VP.w-img.naturalWidth*base)/2;oy=(VP.h-img.naturalHeight*base)/2;clamp();previewPortrait();$('photoTools').hidden=false;say('avatarStatus','已选择，将在完成设置时保存。')}catch(e){input.value='';say('avatarStatus',e.message,true)}}
-$('zm').oninput=()=>{if(!portrait)return;const z=Number($('zm').value)/100;ox=VP.w/2-(VP.w/2-ox)*z/zoom;oy=VP.h/2-(VP.h/2-oy)*z/zoom;zoom=z;clamp();previewPortrait()};let drag=null;
-$('vp').onpointerdown=e=>{if(!portrait)return;drag={x:e.clientX,y:e.clientY,ox,oy};$('vp').setPointerCapture(e.pointerId)};$('vp').onpointermove=e=>{if(!drag)return;ox=drag.ox+e.clientX-drag.x;oy=drag.oy+e.clientY-drag.y;clamp()};$('vp').onpointerup=$('vp').onpointercancel=()=>{if(drag){drag=null;previewPortrait()}};
+for(const [i,elId] of ['portraitTextureDot','portraitTextureFlat','portraitTextureHybrid'].entries()){const el=$(elId);if(el)el.onchange=()=>{if(el.checked)setPortraitTexture(i+1)}}
+function clearPreviewTimer(){if(previewTimer){clearTimeout(previewTimer);previewTimer=null}}
+function schedulePreview(delay){if(!portrait)return;clearPreviewTimer();$('binc')?.classList?.toggle('is-pending',true);previewTimer=setTimeout(()=>{previewTimer=null;previewPortrait()},delay)}
+function preparePortraitSource(img){
+ const maxDim=Math.max(img.naturalWidth,img.naturalHeight);
+ if(maxDim<=960){portraitSource=img;portraitSourceScale=1;return}
+ const scale=960/maxDim,w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale));
+ const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+ g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(img,0,0,w,h);
+ portraitSource=c;portraitSourceScale=w/img.naturalWidth;
+}
+async function selectPortrait(input){say('avatarStatus','正在读取图片…');try{const img=await imageFile(input);if(!img){say('avatarStatus',portrait?'已保留之前选择的人像。':'未选择图片。');return}if(portrait)URL.revokeObjectURL(portrait.src);portrait=img;preparePortraitSource(img);$('pv')._b=0;$('pv').src=img.src;base=Math.max(VP.w/img.naturalWidth,VP.h/img.naturalHeight);zoom=1;$('zm').value=100;syncStepSliders();ox=(VP.w-img.naturalWidth*base)/2;oy=(VP.h-img.naturalHeight*base)/2;clamp();previewPortrait();$('photoTools').hidden=false;say('avatarStatus','已选择，将在完成设置时保存。')}catch(e){input.value='';say('avatarStatus',e.message,true)}}
+function applyZoom(nextZoom,fx=VP.w/2,fy=VP.h/2){if(!portrait)return;const z=Math.max(1,Math.min(4,nextZoom));ox=fx-(fx-ox)*z/zoom;oy=fy-(fy-oy)*z/zoom;zoom=z;clamp()}
+$('zm').oninput=()=>{if(!portrait)return;applyZoom(Number($('zm').value)/100);schedulePreview(130)};
+$('zm').onchange=()=>{if(portrait)previewPortrait()};
+const vpPointers=new Map();let drag=null,pinch=null;
+function startPan(){if(vpPointers.size!==1){drag=null;return}const p=vpPointers.values().next().value;drag={x:p.x,y:p.y,ox,oy};pinch=null}
+function startPinch(){if(vpPointers.size<2){pinch=null;return}const [a,b]=[...vpPointers.values()],rect=$('vp').getBoundingClientRect?.()||{left:0,top:0};pinch={dist:Math.hypot(b.x-a.x,b.y-a.y)||1,zoom,ox,oy,mx:(a.x+b.x)/2-rect.left,my:(a.y+b.y)/2-rect.top};drag=null}
+$('vp').onpointerdown=e=>{if(!portrait)return;$('vp').setPointerCapture?.(e.pointerId);vpPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(vpPointers.size===1)startPan();else if(vpPointers.size===2)startPinch()};
+$('vp').onpointermove=e=>{if(!portrait||!vpPointers.has(e.pointerId))return;vpPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(vpPointers.size>=2&&pinch){const [a,b]=[...vpPointers.values()],rect=$('vp').getBoundingClientRect?.()||{left:0,top:0},mx=(a.x+b.x)/2-rect.left,my=(a.y+b.y)/2-rect.top,d=Math.hypot(b.x-a.x,b.y-a.y)||1,z=Math.max(1,Math.min(4,pinch.zoom*d/pinch.dist));ox=mx-(pinch.mx-pinch.ox)*z/pinch.zoom;oy=my-(pinch.my-pinch.oy)*z/pinch.zoom;zoom=z;clamp();$('zm').value=String(Math.round(zoom*10)*10);syncStepSliders();schedulePreview(130)}else if(drag){ox=drag.ox+e.clientX-drag.x;oy=drag.oy+e.clientY-drag.y;clamp()}};
+const vpEnd=e=>{if(!vpPointers.has(e.pointerId))return;vpPointers.delete(e.pointerId);if(vpPointers.size>=2)startPinch();else if(vpPointers.size===1){startPan();previewPortrait()}else if(drag||pinch){drag=null;pinch=null;previewPortrait()}};
+$('vp').onpointerup=vpEnd;$('vp').onpointercancel=vpEnd;
+function bindStepSlider(id){
+ const range=$(id),num=$(id+'Value'),ticks=$(id+'Ticks'),min=Number(range.min),max=Number(range.max),step=Number(range.step)||1,segments=(max-min)/step;
+ if(ticks&&ticks.replaceChildren&&segments>0){ticks.replaceChildren();for(let i=0;i<=segments;i++){const mark=document.createElement('i');mark.style.left=(i*100/segments)+'%';ticks.appendChild(mark)}}
+ const paint=()=>{num.value=range.value};
+ const apply=()=>{const raw=String(num.value).trim();if(!raw)return paint();let v=Number(raw);if(!Number.isFinite(v))return paint();const min=Number(range.min),max=Number(range.max),step=Number(range.step)||1;v=min+Math.round((v-min)/step)*step;v=Math.max(min,Math.min(max,v));if(String(v)!==range.value){range.value=String(v);range.oninput?.();range.onchange?.()}paint()};
+ num.onchange=apply;num.onblur=apply;
+ const base=range.oninput;range.oninput=e=>{base?.call(range,e);paint()};
+ paint();
+}
+for(const id of ['zm','portraitBrightness','portraitColor'])bindStepSlider(id);
+function syncStepSliders(){for(const id of ['zm','portraitBrightness','portraitColor']){const num=$(id+'Value');if(num)num.value=$(id).value}}
 function drawShare(){const c=$('sharec'),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,240,320);const scale=Math.min(240/shareImg.naturalWidth,320/shareImg.naturalHeight),w=Math.round(shareImg.naturalWidth*scale),h=Math.round(shareImg.naturalHeight*scale);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(shareImg,Math.floor((240-w)/2),Math.floor((320-h)/2),w,h)}
 function cardUrl(slot){return '/api/share?slot='+slot+'&t='+encodeURIComponent(window.__T||'')}
 function galleryUsage(){const total=cards.reduce((n,c)=>n+c.bytes,0);$('shareState').textContent=cards.length+' / '+CARD_MAX+' 张';$('cardUsage').textContent='已选 '+cards.length+' / '+CARD_MAX+' 张 · '+(total/1024).toFixed(1)+' / 144 KB'+(cardStorage?' · 设备剩余约 '+Math.floor(cardStorage.storage_free/1024)+' KB':'');}
@@ -438,9 +608,48 @@ async function shareBlob(){
  }
  throw new Error('名片图片过于复杂，压缩后仍较大，请换一张图片。');
 }
-async function save(){if(imageLoading||cardBusy){say('saveStatus','图片还在读取，请稍等。',true);return}if(!verified&&!hasSaved){step(1);say('networkStatus','请先连接 Wi-Fi。',true);return}let selected;try{selected=selectedCityProfile()}catch(e){say('saveStatus',e.message,true);return}const profile={name:$('name').value,signature:$('sig').value,address:loadedProfile.address||'',...selected};for(const [key,max] of [['name',31],['signature',95],['address',127],['city',47],['region',31],['radio_city',47],['lat',15],['lon',15]])if(bytes(profile[key])>max){say('saveStatus','有一项内容过长，请缩短后再保存。',true);return}$('save').disabled=true;$('back').disabled=true;try{renderCards();if(pendingMuseConfig()){say('saveStatus','正在保存 Muse 配置…');await saveMuseConfig(true)}say('saveStatus','正在保存个人资料…');await api('/api/profile',profile);if(portrait){say('saveStatus','正在保存人像…');await api('/api/avatar',portraitPacked())}await saveCards();say('saveStatus','正在完成设置…');await api('/api/finish',{});$('doneName').textContent=profile.name||'AI 护照';$('doneSummary').textContent='个人资料'+(portrait?'、人像':'')+(cards.length?'、'+cards.length+' 张彩色名片':'')+'已保存';step(3)}catch(e){say('saveStatus',e.message+' 尚未完成的内容可再次保存。',true)}finally{$('save').disabled=false;$('back').disabled=false;renderCards()}}
+async function save(){if(imageLoading||cardBusy){say('saveStatus','图片还在读取，请稍等。',true);return}if(!verified&&!hasSaved){step(1);say('networkStatus','请先连接 Wi-Fi。',true);return}let selected;try{selected=selectedCityProfile()}catch(e){say('saveStatus',e.message,true);return}const profile={name:$('name').value,signature:$('sig').value,address:loadedProfile.address||'',...selected};for(const [key,max] of [['name',31],['signature',95],['address',127],['city',47],['region',31],['radio_city',47],['lat',15],['lon',15]])if(bytes(profile[key])>max){say('saveStatus','有一项内容过长，请缩短后再保存。',true);return}$('save').disabled=true;$('back').disabled=true;try{renderCards();if(pendingMuseConfig()){say('saveStatus','正在保存 Muse 配置…');await saveMuseConfig(true)}say('saveStatus','正在保存个人资料…');await api('/api/profile',profile);if(portrait){say('saveStatus','正在保存人像…');await api('/api/avatar',portraitPacked())}await saveCards();say('saveStatus','正在完成设置…');await api('/api/finish',{});$('doneName').textContent=profile.name||'AI 护照';$('doneSummary').textContent='个人资料'+(portrait?'、人像':'')+(cards.length?'、'+cards.length+' 张彩色名片':'')+'已保存';step(3)}catch(e){
+ const message=e.path==='/api/finish'&&!e.code
+  ? '未收到完成确认。如果设备已回到首页，请查看资料。如果仍在手机设置页，请重连设备热点后再保存。'
+  : e.message+' 尚未完成的内容可再次保存。';
+ say('saveStatus',message,true);
+}finally{$('save').disabled=false;$('back').disabled=false;renderCards()}}
 $('save').onclick=()=>{cancelLocation();return save()};
-async function load(){try{const [profile,state]=await Promise.all([api('/api/profile'),api('/api/setup')]);await loadCities();for(const [id,key] of [['name','name'],['sig','signature']])$(id).value=profile[key]||'';if(Array.isArray(profile.portrait_palette)&&profile.portrait_palette.length===4)portraitPalette=profile.portrait_palette;if(Array.isArray(profile.portrait_subject_palette)&&profile.portrait_subject_palette.length===4)portraitSubjectPalette=profile.portrait_subject_palette;previewPortrait();restoreCity(profile);$('avatarState').textContent=profile.avatar?'已有，可替换':'可稍后上传';await loadCards();hasSaved=state.saved_network;$('reuse').hidden=!hasSaved;$('keepSaved').hidden=!hasSaved;$('savedField').hidden=!hasSaved;const selected=$('savedNetwork').value;$('savedNetwork').replaceChildren(new Option('自动选择附近已保存的网络',''));for(const name of state.saved_networks||[])$('savedNetwork').add(new Option(name,name));if((state.saved_networks||[]).includes(selected))$('savedNetwork').value=selected;$('connect').disabled=false;say('networkStatus','');if(state.finishing){step(3);return}if(state.state==='connected')networkReady('已连接 '+state.ssid);else if(state.state==='connecting'){lockNetwork(true);polls=0;pollTimer=setTimeout(poll,1000)}await scan()}catch(e){say('networkStatus','无法读取设备。请确认手机已连接设备热点，然后刷新页面。',true)}}
+async function load(){
+ $('retryLoad').hidden=true;say('loadStatus','正在读取设备设置…');
+ try{
+  const [profile,state]=await Promise.all([api('/api/profile'),api('/api/setup')]);
+  if(state.finishing){step(3);return}
+  await loadCities();
+  for(const [id,key] of [['name','name'],['sig','signature']])$(id).value=profile[key]||'';
+  if(Array.isArray(profile.portrait_palette)&&profile.portrait_palette.length===4)portraitPalette=profile.portrait_palette;
+  if(Array.isArray(profile.portrait_styles)){
+   portraitStyles=profile.portrait_styles.filter(style=>style&&Number.isInteger(style.id)&&style.id>=0&&style.id<16&&typeof style.label==='string'&&style.label&&Array.isArray(style.palette)&&style.palette.length===4&&style.palette.every(Number.isInteger));
+  }
+  renderPortraitStyles();setPortraitStyle(portraitStyle);restoreCity(profile);
+  $('avatarState').textContent=profile.avatar?'已有，可替换':'可稍后上传';await loadCards();
+  verified=false;hasSaved=state.saved_network;
+  $('reuse').hidden=!hasSaved;$('keepSaved').hidden=!hasSaved;$('savedField').hidden=!hasSaved;
+  const selected=$('savedNetwork').value;
+  $('savedNetwork').replaceChildren(new Option('自动选择附近已保存的网络',''));
+  for(const name of state.saved_networks||[])$('savedNetwork').add(new Option(name,name));
+  if((state.saved_networks||[]).includes(selected))$('savedNetwork').value=selected;
+  lockNetwork(false);say('networkStatus','');
+  if(state.state==='connected'){networkReady('已连接 '+state.ssid);return}
+  if(state.state==='idle'&&hasSaved){showProfile();return}
+  step(1);
+  if(state.state==='connecting'){
+   lockNetwork(true);say('networkStatus','设备正在连接 Wi-Fi，请保持连接设备热点。');
+   polls=0;pollTimer=setTimeout(poll,1000);return;
+  }
+  if(state.state==='failed')say('networkStatus',connectionFailed,true);
+  await scan();
+ }catch(e){
+  say('loadStatus',e.code==='unauthorized'?e.message:'无法读取设备设置。请重新连接设备热点，再点“重新读取”。',true);
+  $('retryLoad').hidden=e.code==='unauthorized';
+ }
+}
+$('retryLoad').onclick=load;
 $('copyVoiceTutorial').onclick=async()=>{
  const link=$('voiceTutorialLink'),url='https://github.com/manchunx7-bit/passport-os';
  let copied=false;

@@ -23,6 +23,8 @@
 #include "apps/pomodoro/app_pomodoro.h"
 #include "apps/reminders/reminder_service.h"
 #include "device_control.h"
+#include "companion_api.h"
+#include "companion_bg_mic.h"
 #include "apps/lists/list_service.h"
 #include "esp_log.h"
 #include "passport_muse.h"
@@ -70,11 +72,11 @@ static QueueHandle_t s_key_queue = nullptr;
 // those holes and prevented Xiaozhi from obtaining a contiguous decoder block.
 // ESP-IDF task stack sizes are in bytes. The serial reader only queues bytes;
 // all app entry, capture and diagnostics execute on the existing input stack.
-// 注意:ESP32-S3 默认 -Og 比 C3 默认栈更费空间(每个局部变量多 4~8 B),
-// 当年 C3 省内存压的 2 KB / 2.5 KB 规格在 S3 上会卡栈边界,
-// 已全部上调到能覆盖间接调用链的值。
+// BOX2 适配：ESP32-S3 的 -Og 局部变量更费栈，保留较宽裕的按键/串口/监控栈；
+// 上游 2026-11-24 把 input 栈从 8192 提到 9216（应用启停/MCP/提醒实测余量仅 864 B），
+// 这里同样采用 9216。
 alignas(16) static StackType_t s_button_stack[4096 / sizeof(StackType_t)];
-alignas(16) static StackType_t s_input_stack  [8192 / sizeof(StackType_t)];
+alignas(16) static StackType_t s_input_stack  [9216 / sizeof(StackType_t)];
 alignas(16) static StackType_t s_serial_stack [4096 / sizeof(StackType_t)];
 alignas(16) static StackType_t s_monitor_stack[4096 / sizeof(StackType_t)];
 static StaticTask_t s_system_tasks[4];
@@ -246,6 +248,7 @@ static void input_task(void *arg) {
         // a voice/cooperative switch is active so MCP handovers do not wait on a
         // 100 ms tick, 100 ms for normal foreground, and 500 ms while asleep/idle.
         const bool fast = app_registry_switch_pending() || device_control::pending() ||
+                          bg_mic_pc_recent() ||
                           (app_registry_get_active() == APP_ID_XIAOZHI && !app_registry_background_idle());
         const bool prompt = fast || !app_registry_background_idle() || reminders::alarm_active();
         if (xQueueReceive(s_key_queue, &msg, pdMS_TO_TICKS(fast ? 20 : prompt ? 100 : 500)) == pdTRUE) {
@@ -255,6 +258,7 @@ static void input_task(void *arg) {
         app_registry_process_pending_switch();
         reminders::poll();
         settings_tick();
+        companion_api_poll();
     }
 }
 
@@ -334,6 +338,11 @@ static void handle_serial_command(int c) {
             bsp_lvgl_unlock();
         } else {
             ESP_LOGW(TAG, "[SerialCmd] screenshot aborted: LVGL lock busy");
+        }
+    } else if (c == 'F') {
+        if (bsp_lvgl_lock(pdMS_TO_TICKS(2000))) {
+            ui_capture_perf_probe();
+            bsp_lvgl_unlock();
         }
     } else if (c == 'v') {
         bsp_battery_poll();
@@ -501,7 +510,7 @@ extern "C" void app_main(void) {
     if (chime) boot_chime_start();
 
     // 5. 创建按键事件队列与输入分发任务 (系统就绪后正式接收用户输入)
-    //    input_disp 保留 8192，串口命令也由它执行 app_registry_switch_to()；
+    //    input_disp 保留 9216，串口命令也由它执行 app_registry_switch_to()；
     //    应用启动里最深的是 Home 天气图标 JPEG 解码 —— LVGL TJPEG
     //    decoder_info(文件源)在栈上放 4KB 工作缓冲(lv_tjpgd.c:110),
     //    3584/4096 栈实测爆栈(Stack protection fault,2026-09-13)。

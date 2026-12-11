@@ -29,6 +29,7 @@
 //   lv_draw_sw_img.c:233 与 lv_draw_sw_blend_to_rgb565.c。
 #include "apps/home/app_home.h"
 
+#include "companion_bg_mic.h"
 #include "apps/home/band_art.h"
 #include "apps/home/home_clock.h"
 #include "apps/home/home_profile.h"
@@ -74,10 +75,10 @@ constexpr char kTag[] = "app_home";
 #define kPhos (ui_theme_color_on_dark(UI_COLOR_TEXT))
 #define kPhosDim (ui_theme_color_on_dark(UI_COLOR_TEXT_DIM))
 #define kPhosBorder (ui_theme_color_on_dark(UI_COLOR_BORDER))
-#define kClock (ui_theme_get() == UI_THEME_NEON ? UI_ACCENT : ui_theme_get() == UI_THEME_PLAYFUL ? ui_theme_color_on_dark(UI_COLOR_SECONDARY) : kPhos)
-#define kBand (ui_theme_get() == UI_THEME_NEON ? UI_SECONDARY : ui_theme_get() == UI_THEME_PLAYFUL ? ui_theme_color_on_dark(UI_COLOR_SUCCESS) : UI_AMBER)
+#define kClock (ui_theme_get() == UI_THEME_NEON || ui_theme_is_studio() ? UI_ACCENT : ui_theme_get() == UI_THEME_PLAYFUL ? ui_theme_color_on_dark(UI_COLOR_SECONDARY) : kPhos)
+#define kBand (ui_theme_get() == UI_THEME_NEON || ui_theme_is_studio() ? UI_SECONDARY : ui_theme_get() == UI_THEME_PLAYFUL ? ui_theme_color_on_dark(UI_COLOR_SUCCESS) : UI_AMBER)
 #define kTemperature (ui_theme_is_multicolor() ? ui_theme_color_on_dark(UI_COLOR_TERTIARY) : kPhos)
-#define kWeatherAccent (ui_theme_color_on_dark(ui_theme_get() == UI_THEME_NEON ? UI_COLOR_SUCCESS : UI_COLOR_ACCENT))
+#define kWeatherAccent (ui_theme_color_on_dark(ui_theme_get() == UI_THEME_NEON || ui_theme_is_studio() ? UI_COLOR_SUCCESS : UI_COLOR_ACCENT))
 
 // 兼容既有更新函数的语义色:磷光风格里"强调/在线"都是亮绿,弱化都是暗绿。
 #define kText (kPhos)
@@ -98,7 +99,10 @@ constexpr int64_t kWeatherFirstDelayMs = 15000;
 // 空气质量模型更新慢,保持 30 分钟,不增加 TLS 请求次数。
 constexpr int64_t kWeatherPeriodMs = 900000;
 constexpr int64_t kAirPeriodMs = 1800000;
-// 失败(信号差/热点刚连上)后 2 分钟再试,而不是干等 30 分钟。
+// 失败(信号差/热点刚连上)后先 30 秒快速重试两次,仍失败再每 2 分钟一次,
+// 避免亮屏的一分钟内一直显示"暂无",也不在断网时频繁握手。
+constexpr int64_t kWeatherQuickRetryMs = 30000;
+constexpr int kWeatherQuickRetries = 2;
 constexpr int64_t kWeatherRetryMs = 120000;
 // 超过 2 小时的天气在风级行改为显示"几小时前更新",户外断网时不把旧数据当实时。
 constexpr int64_t kWeatherStaleSec = 7200;
@@ -109,6 +113,7 @@ constexpr int64_t kUploadTimeoutMs = 600000;
 struct WeatherSchedule {
     static constexpr unsigned Weather = 1, Air = 2, Both = Weather | Air;
     int64_t weather_due_ms = -1, air_due_ms = -1;
+    int weather_failures = 0;
     char lat[HOME_COORD_MAX]{}, lon[HOME_COORD_MAX]{};
 
     unsigned due(int64_t now, int64_t entered, bool force, const home_profile_t &profile) const {
@@ -127,32 +132,71 @@ struct WeatherSchedule {
     }
 
     void finish(unsigned request, int64_t now, esp_err_t result) {
-        const int64_t next = now + (request == Air ? kAirPeriodMs
-                                    : result != ESP_OK ? kWeatherRetryMs : kWeatherPeriodMs);
-        if (request == Weather) weather_due_ms = next;
-        else air_due_ms = next;
+        if (request == Air) {
+            air_due_ms = now + kAirPeriodMs;
+            return;
+        }
+        if (result == ESP_OK) {
+            weather_failures = 0;
+            weather_due_ms = now + kWeatherPeriodMs;
+            return;
+        }
+        ++weather_failures;
+        weather_due_ms = now + (weather_failures <= kWeatherQuickRetries
+                                ? kWeatherQuickRetryMs : kWeatherRetryMs);
     }
 };
 WeatherSchedule s_weather_schedule;
 
-// Packed two-bit tone indices; the theme supplies colors at display time.
-// Home owns this buffer only while its screen/worker are alive.
+// Packed PT36 palette indices, or legacy PT35 tones; Home owns this buffer only
+// while its screen/worker are alive.
 uint8_t *s_portrait_packed = nullptr;
+uint8_t *s_portrait_pixels = nullptr;
+lv_image_dsc_t s_portrait_dsc;
+bool s_portrait_rgb565 = false;
 
 esp_err_t read_portrait(bool present) {
     if (!present) return ESP_FAIL;
+    if (home_profile_avatar_is_rgb565()) {
+        s_portrait_rgb565 = true;
+        if (s_portrait_packed) {
+            free(s_portrait_packed);
+            s_portrait_packed = nullptr;
+        }
+        if (s_portrait_pixels && s_portrait_dsc.data_size != HOME_PORTRAIT_RGB565_BYTES) {
+            free(s_portrait_pixels);
+            s_portrait_pixels = nullptr;
+            s_portrait_dsc.data = nullptr;
+            s_portrait_dsc.data_size = 0;
+        }
+        if (!s_portrait_pixels) {
+            s_portrait_pixels = static_cast<uint8_t *>(malloc(HOME_PORTRAIT_RGB565_BYTES));
+            if (!s_portrait_pixels) return ESP_ERR_NO_MEM;
+        }
+        const esp_err_t err = home_profile_read_avatar_rgb565(
+            s_portrait_pixels, HOME_PORTRAIT_RGB565_BYTES, kBg);
+        if (err != ESP_OK) {
+            free(s_portrait_pixels);
+            s_portrait_pixels = nullptr;
+            s_portrait_dsc.data = nullptr;
+            s_portrait_dsc.data_size = 0;
+            return err;
+        }
+        s_portrait_dsc.data = s_portrait_pixels;
+        s_portrait_dsc.data_size = HOME_PORTRAIT_RGB565_BYTES;
+        return ESP_OK;
+    }
+    s_portrait_rgb565 = false;
     if (!s_portrait_packed)
-        s_portrait_packed = static_cast<uint8_t *>(malloc(HOME_AVATAR_BYTES));
+        s_portrait_packed = static_cast<uint8_t *>(malloc(HOME_AVATAR_MAX_BYTES));
     if (!s_portrait_packed) return ESP_ERR_NO_MEM;
-    return home_profile_read_avatar(s_portrait_packed, HOME_AVATAR_BYTES);
+    return home_profile_read_avatar(s_portrait_packed, HOME_AVATAR_MAX_BYTES);
 }
 // 显示用 A8 展开:LVGL 软渲染 A8 快速路径(alpha 蒙版 + recolor 磷光绿纯色)。
 // 2026-09-13 改为堆分配(home_start 申请 / home_stop 归还):14.4KB 常驻 .bss
 // 会直接从堆里扣掉,而小智等应用恰恰在这块内存上跑 Opus 编码器 —— 之前
 // largest 只剩 22KB,编码器(需约 25KB 连续块)必然 open 失败。首页与其它
 // 应用互斥运行,切走时归还,谁在用谁付钱。
-uint8_t *s_portrait_pixels = nullptr;
-lv_image_dsc_t s_portrait_dsc;
 
 std::atomic<bool> s_home_active{false};
 // 界面存活开关:home_task 每轮持锁刷新前检查,stop() 删屏前置 false。
@@ -206,6 +250,23 @@ bool s_weather_fetching = false;
 void expand_portrait(void) {
     if (!s_portrait_pixels || !s_portrait_packed) return;
     lv_image_cache_drop(&s_portrait_dsc);
+    if (home_portrait_is_color(s_portrait_packed)) {
+        memset(s_portrait_pixels, 0, HOME_PORTRAIT_I4_BYTES);
+        auto *palette = reinterpret_cast<lv_color32_t *>(s_portrait_pixels);
+        for (uint8_t i = 1; i < 16; ++i) {
+            const uint8_t *entry = s_portrait_packed + HOME_PORTRAIT_HEADER_BYTES + (i - 1) * 2;
+            const uint16_t c = (uint16_t)(entry[0] | (entry[1] << 8));
+            const uint32_t r = ((c >> 11) & 31) * 255 / 31;
+            const uint32_t g = ((c >> 5) & 63) * 255 / 63;
+            const uint32_t b = (c & 31) * 255 / 31;
+            palette[i] = lv_color_to_32(lv_color_hex((r << 16) | (g << 8) | b), LV_OPA_COVER);
+        }
+        for (size_t pixel = 0; pixel < HOME_PORTRAIT_PIXELS; pixel += 2)
+            s_portrait_pixels[64 + pixel / 2] =
+                (home_portrait_color_index(s_portrait_packed, pixel) << 4) |
+                home_portrait_color_index(s_portrait_packed, pixel + 1);
+        return;
+    }
     if (s_portrait_packed[4] == 0) {
         // Preserve LVGL's original RGB565 alpha blending, including its rounding.
         for (size_t pixel = 0; pixel < HOME_PORTRAIT_PIXELS; ++pixel)
@@ -223,8 +284,20 @@ void expand_portrait(void) {
 
 // 无头像时显示占位文字(磷光风格不用彩色吉祥物)。
 void apply_avatar(bool have_image) {
-    have_image = have_image && s_portrait_packed;
-    const bool legacy = have_image && s_portrait_packed[4] == 0;
+    have_image = have_image && (s_portrait_rgb565 ? s_portrait_pixels != nullptr : s_portrait_packed != nullptr);
+    if (have_image && s_portrait_rgb565) {
+        lv_image_cache_drop(&s_portrait_dsc);
+        s_portrait_dsc.header.cf = LV_COLOR_FORMAT_RGB565;
+        s_portrait_dsc.header.stride = HOME_PORTRAIT_W * 2;
+        s_portrait_dsc.data_size = HOME_PORTRAIT_RGB565_BYTES;
+        s_portrait_dsc.data = s_portrait_pixels;
+        lv_image_set_src(s_avatar_img, &s_portrait_dsc);
+        lv_obj_clear_flag(s_avatar_img, LV_OBJ_FLAG_HIDDEN);
+        if (s_portrait_ph) lv_obj_add_flag(s_portrait_ph, LV_OBJ_FLAG_HIDDEN);
+        return;
+    }
+    const bool legacy = have_image && !home_portrait_is_color(s_portrait_packed) &&
+        s_portrait_packed[4] == 0;
     const size_t bytes = legacy ? HOME_PORTRAIT_PIXELS : HOME_PORTRAIT_I4_BYTES;
     if (have_image && s_portrait_pixels && s_portrait_dsc.data_size != bytes) {
         lv_image_set_src(s_avatar_img, nullptr);
@@ -432,12 +505,18 @@ void draw_digit_event(lv_event_t *event) {
     ink.bg_opa = LV_OPA_COVER;
     int idx = kDashGlyphIdx;
     if (c >= '0' && c <= '9') idx = c - '0';
+    // The panel is refreshed in 12-row bands; only queue dots inside this band.
+    lv_layer_t *layer = lv_event_get_layer(event);
+    const lv_area_t clip = layer->_clip_area;
     for (int r = 0; r < 7; ++r) {
+        const int y = origin.y1 + r * kCell;
+        if (y > clip.y2) break;
+        if (y + kDot - 1 < clip.y1) continue;
         for (int col = 0; col < 5; ++col) {
             if (kDigitGlyphs[idx][r] & (0x10 >> col)) {
-                const int x = origin.x1 + col * kCell, y = origin.y1 + r * kCell;
+                const int x = origin.x1 + col * kCell;
                 const lv_area_t dot = {x, y, x + kDot - 1, y + kDot - 1};
-                lv_draw_rect(lv_event_get_layer(event), &ink, &dot);
+                lv_draw_rect(layer, &ink, &dot);
             }
         }
     }
@@ -674,24 +753,38 @@ void draw_passport_details(lv_event_t *event) {
     pixel_scene::Ink ink(event);
     // Open portrait and perforated seam replace retained decoration objects.
     const uint32_t surface = ui_theme_color_on_dark(UI_COLOR_SURFACE);
-    ink.box(116, 32, 118, 93, surface);
-    ink.box(116, 128, 118, 108, surface);
+    const bool studio = ui_theme_is_studio();
+    if (studio) {
+        ink.rbox(116, 32, 118, 93, surface, 8, kPhosBorder, 1);
+        ink.rbox(116, 128, 118, 108, surface, 8, kPhosBorder, 1);
+    } else {
+        ink.box(116, 32, 118, 93, surface);
+        ink.box(116, 128, 118, 108, surface);
+    }
     // 9x12 outlined map pin: stepped crown, open center and tapered tip.
     // Center y=110.5 matches the visible city glyphs (y=104..117).
     // Draw with the page, avoiding two retained decoration objects.
-    ink.box(kInfoLeft + 2, 105, 5, 1, kPhos);
-    ink.box(kInfoLeft + 1, 106, 1, 1, kPhos); ink.box(kInfoLeft + 7, 106, 1, 1, kPhos);
-    ink.box(kInfoLeft + 0, 107, 1, 4, kPhos); ink.box(kInfoLeft + 8, 107, 1, 4, kPhos);
+    const uint32_t pin = studio ? UI_SECONDARY : kPhos;
+    ink.box(kInfoLeft + 2, 105, 5, 1, pin);
+    ink.box(kInfoLeft + 1, 106, 1, 1, pin); ink.box(kInfoLeft + 7, 106, 1, 1, pin);
+    ink.box(kInfoLeft + 0, 107, 1, 4, pin); ink.box(kInfoLeft + 8, 107, 1, 4, pin);
     ink.box(kInfoLeft + 3, 108, 3, 2, kPhosDim);
-    ink.box(kInfoLeft + 1, 111, 1, 1, kPhos); ink.box(kInfoLeft + 7, 111, 1, 1, kPhos);
-    ink.box(kInfoLeft + 2, 112, 1, 1, kPhos); ink.box(kInfoLeft + 6, 112, 1, 1, kPhos);
-    ink.box(kInfoLeft + 3, 113, 1, 1, kPhos); ink.box(kInfoLeft + 5, 113, 1, 1, kPhos);
-    ink.box(kInfoLeft + 4, 114, 1, 3, kPhos);
+    ink.box(kInfoLeft + 1, 111, 1, 1, pin); ink.box(kInfoLeft + 7, 111, 1, 1, pin);
+    ink.box(kInfoLeft + 2, 112, 1, 1, pin); ink.box(kInfoLeft + 6, 112, 1, 1, pin);
+    ink.box(kInfoLeft + 3, 113, 1, 1, pin); ink.box(kInfoLeft + 5, 113, 1, 1, pin);
+    ink.box(kInfoLeft + 4, 114, 1, 3, pin);
     for (int y = 34; y < 234; y += 8) ink.box(110, y, 1, 3, kPhosBorder);
     ink.box(14, 32, 14, 2, kPhosBorder); ink.box(14, 32, 2, 12, kPhosBorder);
     ink.box(88, 158, 14, 2, kPhosBorder); ink.box(100, 148, 2, 12, kPhosBorder);
-    ink.box(14, 172, 24, 2, kPhos);
-    ink.box(42, 172, 60, 1, kPhosBorder);
+    if (studio) {
+        ink.rbox(14, 172, 22, 3, UI_ACCENT, 1);
+        ink.rbox(40, 172, 12, 3, UI_SECONDARY, 1);
+        ink.rbox(56, 172, 8, 3, UI_TERTIARY, 1);
+        ink.box(68, 173, 34, 1, kPhosBorder);
+    } else {
+        ink.box(14, 172, 24, 2, kPhos);
+        ink.box(42, 172, 60, 1, kPhosBorder);
+    }
     for (int i = 0; i < 18; ++i) ink.box(14 + i * 5, 226, i % 3 ? 1 : 2, i % 4 ? 5 : 8, kPhosBorder);
     ink.box(120, 162, 110, 1, kPhosBorder);
 }
@@ -1062,7 +1155,16 @@ void home_task(void *arg) {
                 s_force_weather.store(true);
             const bool has = home_profile_has_avatar();
             esp_err_t err = ESP_FAIL;
-            if (has) err = read_portrait(true);
+            if (has) {
+                if (s_portrait_pixels != nullptr && bsp_lvgl_lock(1000)) {
+                    if (s_ui_alive.load() && s_avatar_img) {
+                        lv_image_set_src(s_avatar_img, nullptr);
+                        lv_image_cache_drop(&s_portrait_dsc);
+                    }
+                    bsp_lvgl_unlock();
+                }
+                err = read_portrait(true);
+            }
             if (bsp_lvgl_lock(1000)) {
                 if (s_ui_alive.load()) {
                     apply_profile(&prof);
@@ -1086,6 +1188,10 @@ void home_task(void *arg) {
                 refresh_weather_ui();
                 bsp_lvgl_unlock();
             }
+            // 首页平时用 MAX modem sleep(约 1 秒才收一次下行),TLS 多次往返会
+            // 把建连拖到接近超时。请求期间临时切到 MIN modem,结束即恢复;
+            // 应用切换会等本任务退出后再设置下一个应用的档位。
+            WifiManager::GetInstance().SetPowerSaveLevel(WifiPowerSaveLevel::BALANCED);
             if (requests & WeatherSchedule::Weather) {
                 const auto result = home_weather_refresh(prof.lat, prof.lon); // 阻塞数秒,不持锁
                 if (s_home_active.load()) s_weather_schedule.finish(WeatherSchedule::Weather, esp_timer_get_time() / 1000, result);
@@ -1094,6 +1200,8 @@ void home_task(void *arg) {
                 const auto result = home_air_quality_refresh(prof.lat, prof.lon);
                 if (s_home_active.load()) s_weather_schedule.finish(WeatherSchedule::Air, esp_timer_get_time() / 1000, result);
             }
+            WifiManager::GetInstance().SetPowerSaveLevel(
+                home_upload_active() ? WifiPowerSaveLevel::BALANCED : WifiPowerSaveLevel::LOW_POWER);
             s_weather_fetching = false;
             if (!s_home_active.load()) break;
             // 无论成败都要刷新一次:成功换天气图标,失败把 spinner 撤下来
@@ -1280,6 +1388,8 @@ void home_stop() {
 
     free(s_portrait_packed);
     s_portrait_packed = nullptr;
+    s_portrait_rgb565 = false;
+    s_portrait_dsc.data_size = 0;
     ESP_LOGI(kTag, "Home app stopped. Free heap: %u KB",
              (unsigned)(esp_get_free_heap_size() / 1024));
 }
@@ -1293,13 +1403,23 @@ void home_on_key(uint8_t btn, app_btn_event_t event, uint16_t mv) {
         return;
     }
 
-    // 长按 UP = 切换底部艺术底图。
+    // 长按 UP = 无线麦快捷键说话（最近有伴侣连接时），否则切换底部艺术底图。
     if (btn == BSP_BTN_UP && event == BTN_EVT_LONG) {
         if (s_share_visible) return;
+        if (bg_mic_pc_recent() && bg_mic_start_hw_ptt()) {
+            return;
+        }
         bsp_lvgl_lock(-1);
         band_art_next();
         bsp_lvgl_unlock();
         return;
+    }
+
+    if (btn == BSP_BTN_UP && (event == BTN_EVT_LONG_UP || event == BTN_EVT_RELEASE)) {
+        if (bg_mic_is_hw_ptt()) {
+            bg_mic_stop(true);
+            return;
+        }
     }
 
     if (event != BTN_EVT_CLICK) return;

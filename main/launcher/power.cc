@@ -1,5 +1,6 @@
 #include "launcher/power.h"
 
+#include "companion_bg_mic.h"
 #include "launcher/app_registry.h"
 #include "launcher/battery_guard.h"
 #include "launcher/system_overlay.h"
@@ -24,9 +25,6 @@ namespace {
 
 constexpr char kTag[] = "power";
 bool s_hold_hint;
-// Battery warning beep; retried each 10 s gauge poll while an audio app or
-// switch blocks it, then dropped so it cannot hold the shared alarm slot.
-uint8_t s_beep_polls;
 
 // 这块板没有"按键唤醒深度睡眠"的设计：开机是 KEY_M 长按经硬件锁存 SYS_POW 上电，
 // 关机由固件把 SYS_POW 拉低切断整机电源。因此休眠路径改为硬断电。
@@ -69,6 +67,7 @@ void power_off(const char *message) {
     ESP_LOGW(kTag, "Power off: %s", message ? message : "(silent)");
     bsp_audio_set_master_volume(0);
     // Alarms ignore master volume; stop any ringing before shutting down.
+    bg_mic_stop(false);
     reminders::dismiss_for_navigation();
     ui_sfx_cancel_alarm();
     if (message) {
@@ -86,11 +85,6 @@ void power_off(const char *message) {
 
 bool power_battery_tick(void) {
     static battery_guard_t guard;
-    if (s_beep_polls) {
-        // Done (or refused) on a later poll after the request; give up after 3.
-        if (app_registry_sound_notice()) s_beep_polls = 0;
-        else if (!--s_beep_polls && !reminders::alarm_active()) ui_sfx_cancel_alarm();
-    }
     const int soc = bsp_battery_soc();
     switch (battery_guard_step(&guard, soc, bsp_battery_mv())) {
         case BATTERY_WARN:
@@ -99,11 +93,9 @@ bool power_battery_tick(void) {
             ESP_LOGW(kTag, "Low battery: %d%%", soc);
             // Session-only dimming; the saved brightness returns after a charge and reboot.
             bsp_display_set_master_brightness(battery_brightness(soc, bsp_display_get_master_brightness()));
+            // Silent by user request (2026-11-21): on-screen notice and dimming only, no beep.
             show_notice(critical ? "电量低于 5%\n即将自动关机，请立即充电"
                                  : "电量低于 10%\n已调暗屏幕，请尽快充电", 4000);
-            // Request now; later polls collect completion (or retry a stale one).
-            s_beep_polls = 3;
-            app_registry_sound_notice();
             return false;
         }
         case BATTERY_SHUTDOWN:

@@ -1,50 +1,40 @@
 <div align="center">
 
+<img src="companion/ui/assets/logo.png" width="88" alt="Passport OS Logo" />
+
 # Passport OS
 
-**把一块小硬件，折腾成每天会用的小玩意。**
+**把 FoloToy AI Passport 打造成顺手好用的随身智能终端与桌面伴侣**
 
-FoloToy AI Passport 社区固件 · ESP32-S3 · 16 MB Flash + 8 MB PSRAM · 13 款功能与应用
+<p>
+  <a href="docs/release-rc63.md"><img src="https://img.shields.io/badge/Version-v0.2.0--rc.63-16a34a?style=flat-square" alt="Version v0.2.0-rc.63" /></a>
+  <img src="https://img.shields.io/badge/Hardware-ESP32--S3%20%7C%2016%20MB%20Flash%20%2B%208%20MB%20PSRAM-2563eb?style=flat-square" alt="ESP32-S3 16 MB Flash + 8 MB PSRAM" />
+  <img src="https://img.shields.io/badge/Companion-Windows%2010%2F11-0891b2?style=flat-square" alt="Windows 10/11 Companion" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-6b7280?style=flat-square" alt="License MIT" /></a>
+</p>
 
-**和小智说句话，调音量、点歌听电台、设提醒，让这台小设备替你做点事。**
+**FoloToy AI Passport 社区固件 · ESP32-S3 BOX2 · 和小智说句话，调音量、点歌听电台、设提醒。**
 
 **简体中文** · [English](docs/README.en.md)
 
-[试试语音控制](#你说一句小智来操作) · [看看能玩什么](#十三款应用装进口袋) · [安装固件](#先用起来) · [自己改一版](#把它改成你的版本) · [关联项目](#两个老朋友)
+[核心功能](#核心功能) · [语音控制](#你说一句小智来操作) · [电脑伴侣](#电脑伴侣-ai-passport-studio) · [刷入固件](#刷入固件) · [源码构建](#源码构建) · [支持项目](#支持项目)
 
 </div>
 
 ---
 
-## 从自己想用开始
+Passport OS 是专为 **正点原子 ATK-DNESP32S3-BOX2**（ESP32-S3、16 MB Flash + 8 MB Octal PSRAM，本仓库 BOX2 适配版）打造的固件，将 **首页底座 + 15 款日常应用 + 5 套主题 + 26 项小智语音工具** 集成于一体，并配套开源了 Windows 电脑伴侣 **AI Passport Studio**。
 
-首先，感谢大家对这个项目的喜欢和支持。收到这么多反馈，让这件原本只为自己做的小事，多了很多继续折腾的理由。
+> 当前版本：**`v0.2.0-rc.63`** · [获取预编译固件](https://ai-passport.folotoy.cn/plays/438/?v=5579-4) · [更新说明](docs/release-rc63.md)
 
-制作 Passport OS 的初衷很简单：把这块硬件变成一个我自己会经常使用的“小玩意”。经过一轮轮尝试和筛选，我留下了日常用得上的 13 款功能与应用：能聊两句、听听电台、帮忙输入，也能计个时、玩一局。
+## 核心功能
 
-其中，我很喜欢的一件事，是让小智把这些功能串起来。聊天时想到要听歌、记一件事、开始专注，直接说出来，它就能调用设备上的功能，帮你完成操作。
-
-大家提出了不少有意思的个性化需求。每个人的使用习惯不同，与其把所有想法都塞进同一个固件，不如把项目开放出来，让大家自己动手：增加喜欢的功能，删掉用不上的部分，做一个更适合自己的版本。
-
-> 希望它既能成为你日常用得上的工具，也能成为值得折腾的小玩具。大家玩得开心！
-
-## 你说一句，小智来操作
-
-**小智是这台设备的语音操作入口。** 双击确定键进入对话，你可以用日常说法调整硬件设置、打开应用，也可以把听歌、计时、记录待办这些事情交给它。
-
-| 你可以这样说 | 设备会做什么 |
+| 类别 | 功能与内容 |
 | --- | --- |
-| “声音小一点”“把屏幕亮度调到 50%” | 调整并保存设备音量或亮度 |
-| “播放我喜欢的音乐，半小时后停” | 打开网易云音乐，播放你的收藏，并设置定时停止 |
-| “听深圳的交通广播” | 按城市和电台关键词查找，切换到收音机播放 |
-| “开始一个番茄钟”“还剩多长时间？” | 启动 25 分钟专注计时，或查询实际剩余时间；也支持暂停、继续 |
-| “十分钟后提醒我喝水”“每天晚上九点提醒我看书” | 保存一次或重复提醒，到时在设备上提示并响铃 |
-| “建一个出门清单：钥匙、手机、雨伞”“把雨伞标为完成” | 保存清单，读取后按你的要求修改条目和完成状态 |
-| “打开秒表”“回到首页” | 打开对应应用或页面 |
-
-想听资讯时，也可以问“今天有什么 AI 热点？”，让小智查询并讲给你听。对话中的机器人表情和声波会随着聆听、回复变化，长文本会自动展开，四套主题都能使用。
-
-使用这些语音能力需要联网并完成小智配置；网易云播放还需相应账号和可用曲目，电台以在线目录为准。打开其他应用或切换到媒体播放后，本轮小智对话会结束；需要继续语音操作时，再次双击确定键进入小智。提醒到点触发需要设备保持开机。
+| **首页与个性化** | 时钟、当地天气与 PM2.5、真彩原图人像、最多 6 张随身名片/二维码；内置 **经典绿 / 旅行仪器 / 像素白 / 霓虹黑 / 曜石工坊** 5 套主题，手机热点离线配网与定制，不常用应用可随时隐藏 |
+| **AI 与语音** | **小智**（全局控制与对话）、**AI 随身语音**（电脑无线麦/语音输入）、**Muse**（轻量流式对话，自动同步电脑代理） |
+| **音频娱乐** | **城市收音机**（全国省市与央广/蜻蜓直播，HLS 防卡顿快切）、**网易云音乐**（扫码登录/歌单/搜歌）、**播客**（按日更新）、**听书**（5 本书架断点续播） |
+| **效率与小游戏** | **番茄时钟**、**秒表**、**备忘提醒**（周期响铃）、**文字清单**（与电脑双向同步）、**俄罗斯方块**、**你在狗叫什么**、**声音跳一跳**、**设置** |
 
 ## 十三款应用，装进口袋
 
@@ -91,39 +81,55 @@ FoloToy AI Passport 社区固件 · ESP32-S3 · 16 MB Flash + 8 MB PSRAM · 13 �
 详细的文件选择、Windows 烧录命令与常见问题，见 [社区安装说明](docs/open-source-guide-draft-20261025.md)。
 
 <details>
-<summary><strong>首次开机，怎么连接手机？</strong></summary>
+<summary><strong>实体按键速查</strong></summary>
 
-1. 手机连接设备发出的 `Passport-WiFi-xxxx` 热点，无需密码。
-2. 在浏览器打开 `http://192.168.4.1`。
-3. 按页面提示选择 Wi-Fi、设置城市和个人资料；头像与名片按需添加。
-4. 完成设置后返回首页，开始使用。
-
-小智和 Muse 需要使用者自己的服务配置；Muse 使用代理时，填写代理主机的局域网 IP 和 HTTP 端口。AI 随身语音还需要运行上方关联项目中的 Windows 程序。
+- **全局双击确定键**：任意界面（含息屏）直接唤醒小智；对话中短按打断/结束。
+- **首页**：短按确定进入应用抽屉；短按上键翻看 6 张名片/二维码；短按下键看首页详情；长按下键进手机设置。
+- **应用内**：上/下键切换与翻页，短按确定确认/播放，短按返回键逐级返回（长按确定仅用于电源手势：2 s 提示、4 s 关机）。
 
 </details>
 
-## 把它改成你的版本
+## 你说一句，小智来操作
 
-**这个仓库包含整机固件源码。** 你可以从现有功能出发，改界面、改交互、增删应用，再编译并烧录到匹配的硬件上。
+任意界面（含息屏待机）**双击确定键**即可唤醒小智，通过内置 **26 项设备工具**用自然口语直接操控设备：
 
-**下载源码 → 修改功能 → 编译固件 → 烧录设备 → 真机试一试。**
-
-### 从哪里动手
-
-| 想改什么 | 先看这里 |
+| 你可以这样说 | 设备会做什么 |
 | --- | --- |
-| 某个应用的界面或逻辑 | [`main/apps/`](main/apps/) |
-| 应用入口、切换、设置与系统交互 | [`main/launcher/`](main/launcher/) |
-| 小智语音控制与媒体交接 | [`main/device_control_mcp.cc`](main/device_control_mcp.cc) · [`main/voice_intent.cc`](main/voice_intent.cc) |
-| 通用界面与字体资源 | [`main/ui/`](main/ui/) · [`main/fonts/`](main/fonts/) |
-| 按键、显示、音频、电池等板级驱动 | [`components/bsp/`](components/bsp/) |
-| Wi-Fi 配网与连接管理 | [`components/esp-wifi-connect/`](components/esp-wifi-connect/) |
-| Muse 接入与协议适配 | [`components/passport_muse/`](components/passport_muse/) |
-| 主机测试与构建工具 | [`tests/`](tests/) · [`tools/`](tools/) |
+| **听内容** | “播放中国之声，半小时后停止” / “播一期科技播客” / “看看我的听书书架” / “播放我喜欢的音乐” |
+| **查资讯** | “今天有什么 AI 热点？” / “播报今天的 AI 日报” / “现在电量多少？天气怎么样？” |
+| **记日程** | “10 分钟后提醒我喝水” / “每周一早九点提醒开周会” / “建一个购物清单：牛奶、鸡蛋” |
+| **抓专注** | “开始一个番茄钟” / “还剩多久？” / “暂停番茄钟” |
+| **调设备** | “切换到曜石工坊主题” / “音量调到 30%” / “隐藏声音跳一跳” / “把签名改成保持好奇” |
 
-### 编译第一版
+## 电脑伴侣 AI Passport Studio
 
-准备 **Git、ESP-IDF 5.5.4** 及其配套工具链。Windows 用户可以在 WSL 中构建，再从 Windows 串口烧录。
+配套的 **Windows 10/11** 桌面应用（位于 [`companion/`](companion/)），与设备同一 Wi-Fi 下通过 **6 位屏幕配对码** 安全连接：
+
+- **设备遥控与同步**：查看电量/信号趋势（6 h / 24 h / 7 d）、设备画面镜像、显隐应用、一键发起单轮小智对话，并与设备双向同步清单、提醒、番茄钟和名片头像。
+- **无线虚拟麦克风**：配合 VB-CABLE 虚拟声卡，按住热键即可把设备当作低延迟电脑无线麦使用（设备端收音时会亮起隐私角标）。
+- **3D 桌面宠物**：透明置顶伴侣，内置 **猫咪（三花 / 暖橘 / 蓝白 / 布偶）、柴犬、奶蛙、小智**，支持说话对口型、敲键盘同步、攒按键喂零食、输密码自动捂眼与全屏游戏自动隐藏（快捷键 `Ctrl+Alt+P` 开关）。
+
+```bat
+:: Windows 安装与启动（需 Python 3.11+，无线麦另需安装 VB-CABLE）
+python -m venv companion\.venv
+companion\.venv\Scripts\pip install -r companion\requirements.txt
+companion\Start_Passport_Studio.bat
+```
+
+## 刷入固件
+
+当前暂无公开固件，请按下方源码构建流程自行编译烧录。
+
+> [!WARNING]
+> - **硬件匹配**：仅适用于 **正点原子 ATK-DNESP32S3-BOX2（ESP32-S3、16 MB Flash + 8 MB Octal PSRAM）**，请勿刷入其他硬件。
+> - **区分烧录方式（刷前请先整片备份）**：首次安装或重置，将 `*-full.bin` 写入 `0x0`；保留 Wi-Fi、名片与配对记录升级，仅将 `*-app.bin` 写入 `0x10000`。**切勿把 `*-app.bin` 写到 `0x0`**，否则会无法启动！
+
+详细命令与救砖流程见 [**安全刷机指南**](docs/safe-flashing.zh_CN.md) 与 [社区安装说明](docs/open-source-guide-draft-20261025.md)。首次开机连接热点 `Passport-WiFi-XXXX` 并访问 `http://192.168.4.1` 即可配网。
+
+## 源码构建
+
+需要 **Git** 与 **ESP-IDF 5.5.4**（及其配套工具链，见 `README.box2-*`）：
+
 
 ```bash
 git clone https://github.com/laoxu2026-cn/ai_box2_passportOS.git
@@ -131,53 +137,30 @@ cd ai_box2_passportOS
 bash build.sh release
 ```
 
-构建脚本默认从 `/opt/esp-idf` 加载环境。如果安装在其他目录，通过 `IDF_DIR` 指定路径，例如：
+构建产物位于 `build-public/FoloToy-AI-Passport-full.bin`（`0x0`）与 `build-public/passport-os.bin`（`0x10000`）。修改源码后可运行 `bash tools/validate.sh --static` 执行静态检查与主机回归测试。
 
-```bash
-IDF_DIR="$HOME/esp/esp-idf" bash build.sh release
-```
+- **相关独立项目**：[Muse 模块 (`ai-passport-muse`)](https://github.com/manchunx7-bit/ai-passport-muse) · [AI 随身语音 (`folo-ai-passport-voice`)](https://github.com/manchunx7-bit/folo-ai-passport-voice)
 
-第三方组件由 ESP-IDF Component Manager 根据依赖文件获取。构建后得到：
+## 支持项目
 
-| 文件 | 用途 |
-| --- | --- |
-| `build-public/FoloToy-AI-Passport-full.bin` | 完整镜像，写入 `0x0` |
-| `build-public/passport-os.bin` | 应用镜像；相同分区布局的升级写入 `0x10000` |
+如果 Passport OS 对你有帮助，欢迎点亮右上角 **Star** ⭐，也欢迎请作者喝杯咖啡，支持项目持续维护与更新：
 
-### 改完，先检查
+<div align="center">
+<table>
+  <tr>
+    <td align="center">
+      <img src="docs/assets/sponsor-wechat.png" width="220" alt="微信支持" /><br />
+      <strong>微信支持</strong>
+    </td>
+    <td align="center">
+      <img src="docs/assets/sponsor-alipay.jpg" width="220" alt="支付宝支持" /><br />
+      <strong>支付宝支持</strong>
+    </td>
+  </tr>
+</table>
+</div>
 
-在已激活 ESP-IDF 5.5.4 的环境中执行：
+## 开源许可与致谢
 
-```bash
-bash tools/validate.sh --static
-bash tools/validate.sh --firmware
-```
-
-第二条命令会重新构建并校验完整镜像，输出到 `build/FoloToy-AI-Passport-full.bin`。编译通过之后，仍需在设备上检查按键、显示、音频、配网及改动涉及的功能。
-
-<details>
-<summary><strong>准备分享自己的固件包？</strong></summary>
-
-本地打包工具可以附带源码快照、manifest 和 SHA256 校验清单：
-
-```bash
-python3 tools/package_firmware.py --date YYYY-MM-DD --verification /path/to/verification-public.json
-```
-
-日期和验收文件路径需要替换为实际值。验收记录必须对应当前固件版本，且不包含私人数据。打包工具不会自动发布 GitHub Release；源码变更后要重新构建、验证，不能沿用旧版本的验证结果。
-
-</details>
-
-## 分享代码，保留自己的钥匙
-
-发布构建会启用 `PASSPORT_PUBLIC_RELEASE=ON`，清空默认代理配置。每位使用者在自己的设备上填写 Wi-Fi、账号和服务凭据。
-
-提交代码、Issue 或自己的改版时，请勿附上密码、API Token、设备配置导出、私人日志或个人图片。提交问题时，写明固件版本、硬件型号、复现步骤和是否保留了旧数据，会更容易定位。
-
-## 许可与致谢
-
-项目主体采用 [MIT 许可证](LICENSE)。Muse、Noise 协议和其他第三方内容遵循各自目录中的 `LICENSE`、`NOTICE` 及资源说明；Jollybot 形象的使用边界见 [单独声明](main/apps/muse/JOLLYBOT-NOTICE.md)。
-
-感谢 FoloToy 的硬件与上游项目，也感谢所有分享想法、反馈问题和参与改进的朋友。
-
-**从一个自己想用的小玩意开始，接下来，欢迎把它改成你的样子。**
+- 本项目主体采用 [MIT 许可证](LICENSE)，第三方组件保留各自声明（[Muse 声明](main/apps/muse/JOLLYBOT-NOTICE.md) · [Three.js 许可](companion/ui/assets/vendor/THREE-LICENSE.txt)）。
+- 感谢 FoloToy 提供的硬件平台，感谢 Leo 的 LEO RADIO 与 AIHOT 开放资讯，感谢社区每一位反馈和帮忙测试的朋友！
