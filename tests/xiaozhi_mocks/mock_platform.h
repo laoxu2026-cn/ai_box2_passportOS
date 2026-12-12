@@ -51,19 +51,28 @@ inline int xSemaphoreGive(SemaphoreHandle_t s) { if(s) s->count=1; return pdTRUE
 inline int xSemaphoreTakeRecursive(SemaphoreHandle_t s,TickType_t t) {return xSemaphoreTake(s,t);}
 inline int xSemaphoreGiveRecursive(SemaphoreHandle_t s) {return xSemaphoreGive(s);}
 inline void vSemaphoreDelete(SemaphoreHandle_t s) {delete s;}
-// Heap queues are owned by a process-wide registry: tests forget to delete
-// them (as on device, where they live until reboot), and ASan flags that as a
-// leak. The registry frees them at exit without letting a stray vQueueDelete()
-// delete an already-collected pointer.
-struct MockQueue { size_t cap, size; std::deque<std::vector<uint8_t>> entries; };
+// Heap queues come from a fixed static pool: tests (like the device) may never
+// delete them and process teardown must not depend on static destruction order,
+// so no new/delete is involved and LeakSanitizer stays quiet.
+struct MockQueue {
+    size_t cap = 0, size = 0;
+    bool used = false;
+    std::deque<std::vector<uint8_t>> entries;
+};
 using QueueHandle_t=MockQueue *;
 using StaticQueue_t=MockQueue;
-inline std::vector<MockQueue *> &mock_heap_queues() {static std::vector<MockQueue *> q;return q;}
-struct MockQueueCollector { ~MockQueueCollector() {for(auto *q:mock_heap_queues()) delete q;} };
-inline MockQueueCollector mock_queue_collector;
-inline QueueHandle_t xQueueCreateStatic(size_t cap,size_t size,uint8_t *,StaticQueue_t *q) {*q={cap,size,{}};return q;}
+inline constexpr size_t kMockQueueSlots = 32;
+inline MockQueue mock_queue_pool[kMockQueueSlots];
+inline QueueHandle_t xQueueCreateStatic(size_t cap,size_t size,uint8_t *,StaticQueue_t *q) {
+    q->cap=cap; q->size=size; q->used=true; q->entries.clear(); return q;
+}
 inline QueueHandle_t xQueueCreate(size_t cap,size_t size) {
-    auto *q=new MockQueue{cap,size,{}};mock_heap_queues().push_back(q);return q;
+    for (auto &slot : mock_queue_pool) {
+        if (slot.used) continue;
+        slot.cap=cap; slot.size=size; slot.used=true; slot.entries.clear();
+        return &slot;
+    }
+    std::abort();  // pool exhausted: a test leaked a queue
 }
 inline int xQueueSend(QueueHandle_t q,const void *p,TickType_t) {
     if(!q || q->entries.size()>=q->cap) return pdFALSE;
@@ -75,9 +84,10 @@ inline int xQueueReceive(QueueHandle_t q,void *p,TickType_t) {
     std::memcpy(p,q->entries.front().data(),q->size); q->entries.pop_front(); return pdTRUE;
 }
 inline void vQueueDelete(QueueHandle_t q) {
-    auto &all=mock_heap_queues();
-    auto it=std::find(all.begin(),all.end(),q);
-    if(it!=all.end()) {all.erase(it);delete q;}  // static queues are not owned here
+    if(!q) return;
+    q->entries.clear();
+    // Static queues passed by the test remain usable; heap slots go back to the pool.
+    if (q >= mock_queue_pool && q < mock_queue_pool + kMockQueueSlots) q->used=false;
 }
 inline void xQueueReset(QueueHandle_t q) {q->entries.clear();}
 inline void vTaskDelay(TickType_t ms) {mock_time+=ms; if(mock_on_wait) mock_on_wait();}
