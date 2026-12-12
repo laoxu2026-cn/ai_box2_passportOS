@@ -172,7 +172,10 @@ int main() {
         assert(events.size()==1&&events[0].first==EvType::UserText&&events[0].second=="你好");
         p.SetEventQueue(q);
         p.Stop();
+        vQueueDelete(q2);
         assert(!p.client_&&!p.rx_text_&&mock_allocations.empty());
     }
-    std::puts("Xiaozhi protocol: goodbye/clean close/finish recovery, critical mailbox, stale-audio guards PASS");
+    p.Stop();
+    vQueueDelete(q);
+    std::puts("Xiaozhi protocol: goodbye/clean close/finish recovery, critical mailbox, voiceprint stt, stale-audio guards PASS");
 }
