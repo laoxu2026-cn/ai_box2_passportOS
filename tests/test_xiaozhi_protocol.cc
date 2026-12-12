@@ -110,7 +110,7 @@ int main() {
     for(int i=0;i<6;++i){assert(p.ProcessMcp());refused+=mock_sent_text.back();}
     for(int id:{63,64,70}) assert(refused.find("\"id\":"+std::to_string(id)+",\"error\"")!=std::string::npos);
     assert(tool_executions==5&&!p.ProcessMcp());
-    delete q;p.SetEventQueue(nullptr);
+    vQueueDelete(q);p.SetEventQueue(nullptr);
     p.Stop();assert(p.mac_address_.empty()&&p.client_id_.empty());
     assert(p.Start("wss://example.invalid/", "", 3));
     assert(p.mac_address_==original_mac&&p.client_id_==original_client);
