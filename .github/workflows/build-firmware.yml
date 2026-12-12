@@ -76,6 +76,13 @@ jobs:
           name: ${{ needs.build.outputs.artifact_name }}
           path: release
 
+      # The version check below reads CMakeLists.txt, so the source tree must be
+      # present even though this job only publishes artifacts.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
       # The firmware version is what the XiaoZhi server sees. If a build label
       # disagrees with it, the console keeps treating the device as old
       # firmware (e.g. voiceprint / timbre features stay disabled). Fail loudly
