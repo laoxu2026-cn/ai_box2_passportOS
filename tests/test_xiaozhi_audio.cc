@@ -83,8 +83,9 @@ int main() {
     for(size_t i=mock_encoder_bytes;i<audio_workspace::kAuxBytes;i++) assert(audio_workspace::aux()[i]==0x5a);
     assert(mock_alloc_order.size()==4);
     assert(mock_alloc_order[0]==56);
+    // encoder state, 24k PCM, 16k PCM, opus scratch
     assert(mock_alloc_order[1]==2880 && mock_alloc_order[2]==1920);
-    assert(mock_alloc_order[3]==8*xiaozhi::kOpusFrameMaxBytes);
+    assert(mock_alloc_order[3]==xiaozhi::kOpusFrameMaxBytes);
     assert(a.opus_dec_handle_==audio_workspace::aux());
     const size_t boot_bytes=live_bytes();
     // Handshake fragmentation must not require reallocating the existing codec.
@@ -98,7 +99,7 @@ int main() {
     assert(!a.PrepareSessionResources());assert(a.ReleaseSessionResources());
     assert(live_bytes()==boot_bytes);mock_fail_size=-1;
     assert(a.PrepareSessionResources());const size_t session_bytes=live_bytes();
-    assert(session_bytes==11584); // pcm + 16k pcm + 6144 play + 2048 tx ring // codec state and worker stack use fixed storage
+    assert(session_bytes==13504); // 2880 pcm + 1920 pcm16 + 512 opus + 6144 play + 2048 tx ring // codec state and worker stack use fixed storage
     mock_format_fail=ESP_FAIL;assert(!a.StartRecording());mock_format_fail=0;
     // Ordinary turns reuse every allocation. Pending worker work blocks format
     // changes and frees, avoiding buffer sharing while an old worker is alive.
