@@ -140,6 +140,10 @@ int main() {
     // speaker was identified. The device must show the sentence and surface the
     // name separately; plain-text ASR must keep working unchanged.
     {
+        // Text reassembly needs the session buffer and handshake state that
+        // Stop() just released, so open a fresh session for this block.
+        assert(p.Start("wss://example.invalid/","",3));
+        p.hello_ok_=true;p.session_id_="voiceprint";
         auto q2 = xQueueCreate(4, sizeof(Event));
         p.SetEventQueue(q2);
         auto drain=[&](std::vector<std::pair<EvType,std::string>> &out) {
@@ -167,6 +171,8 @@ int main() {
         drain(events);
         assert(events.size()==1&&events[0].first==EvType::UserText&&events[0].second=="你好");
         p.SetEventQueue(q);
+        p.Stop();
+        assert(!p.client_&&!p.rx_text_&&mock_allocations.empty());
     }
     std::puts("Xiaozhi protocol: goodbye/clean close/finish recovery, critical mailbox, stale-audio guards PASS");
 }
