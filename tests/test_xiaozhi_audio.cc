@@ -99,7 +99,8 @@ int main() {
     assert(!a.PrepareSessionResources());assert(a.ReleaseSessionResources());
     assert(live_bytes()==boot_bytes);mock_fail_size=-1;
     assert(a.PrepareSessionResources());const size_t session_bytes=live_bytes();
-    assert(session_bytes==13504); // 2880 pcm + 1920 pcm16 + 512 opus + 6144 play + 2048 tx ring // codec state and worker stack use fixed storage
+    std::printf("session_bytes=%zu live=%zu\n", session_bytes, live_bytes());
+    assert(session_bytes==13504); // pcm 2880 + pcm16 1920 + opus 512 + play 6144 + tx 2048
     mock_format_fail=ESP_FAIL;assert(!a.StartRecording());mock_format_fail=0;
     // Ordinary turns reuse every allocation. Pending worker work blocks format
     // changes and frees, avoiding buffer sharing while an old worker is alive.
