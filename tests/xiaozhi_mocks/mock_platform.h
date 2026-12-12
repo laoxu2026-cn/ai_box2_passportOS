@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <algorithm>
 #include <cstring>
 #include <deque>
 #include <functional>
@@ -50,11 +51,20 @@ inline int xSemaphoreGive(SemaphoreHandle_t s) { if(s) s->count=1; return pdTRUE
 inline int xSemaphoreTakeRecursive(SemaphoreHandle_t s,TickType_t t) {return xSemaphoreTake(s,t);}
 inline int xSemaphoreGiveRecursive(SemaphoreHandle_t s) {return xSemaphoreGive(s);}
 inline void vSemaphoreDelete(SemaphoreHandle_t s) {delete s;}
+// Heap queues are owned by a process-wide registry: tests forget to delete
+// them (as on device, where they live until reboot), and ASan flags that as a
+// leak. The registry frees them at exit without letting a stray vQueueDelete()
+// delete an already-collected pointer.
 struct MockQueue { size_t cap, size; std::deque<std::vector<uint8_t>> entries; };
 using QueueHandle_t=MockQueue *;
 using StaticQueue_t=MockQueue;
+inline std::vector<MockQueue *> &mock_heap_queues() {static std::vector<MockQueue *> q;return q;}
+struct MockQueueCollector { ~MockQueueCollector() {for(auto *q:mock_heap_queues()) delete q;} };
+inline MockQueueCollector mock_queue_collector;
 inline QueueHandle_t xQueueCreateStatic(size_t cap,size_t size,uint8_t *,StaticQueue_t *q) {*q={cap,size,{}};return q;}
-inline QueueHandle_t xQueueCreate(size_t cap,size_t size) {return new MockQueue{cap,size,{}};}
+inline QueueHandle_t xQueueCreate(size_t cap,size_t size) {
+    auto *q=new MockQueue{cap,size,{}};mock_heap_queues().push_back(q);return q;
+}
 inline int xQueueSend(QueueHandle_t q,const void *p,TickType_t) {
     if(!q || q->entries.size()>=q->cap) return pdFALSE;
     q->entries.emplace_back(static_cast<const uint8_t *>(p),static_cast<const uint8_t *>(p)+q->size);
@@ -64,7 +74,11 @@ inline int xQueueReceive(QueueHandle_t q,void *p,TickType_t) {
     if(!q || q->entries.empty()) return pdFALSE;
     std::memcpy(p,q->entries.front().data(),q->size); q->entries.pop_front(); return pdTRUE;
 }
-inline void vQueueDelete(QueueHandle_t q) {delete q;}
+inline void vQueueDelete(QueueHandle_t q) {
+    auto &all=mock_heap_queues();
+    auto it=std::find(all.begin(),all.end(),q);
+    if(it!=all.end()) {all.erase(it);delete q;}  // static queues are not owned here
+}
 inline void xQueueReset(QueueHandle_t q) {q->entries.clear();}
 inline void vTaskDelay(TickType_t ms) {mock_time+=ms; if(mock_on_wait) mock_on_wait();}
 inline bool mock_task_fail=false;
