@@ -1,4 +1,6 @@
 #include "mock_platform.h"
+#include <algorithm>
+#include <cmath>
 #define private public
 #include "apps/xiaozhi/xiaozhi_audio.h"
 #undef private
@@ -16,10 +18,31 @@ static void clean(xiaozhi::AudioService &a) {
     assert(audio_workspace::owner==audio_workspace::Owner::None);
 }
 int main() {
-    int16_t input[] = {0, 10, 20, 30, 40, 50, 60, 70, 80};
-    const int16_t expected[] = {0, 15, 30, 45, 60, 75};
-    xiaozhi::resample_24k_to_16k(input, 9, 6);
-    for (size_t i = 0; i < 6; ++i) assert(input[i] == expected[i]);
+    // Anti-aliased 24k -> 16k: 1 kHz keeps its level, 10 kHz is rejected.
+    {
+        int16_t low[2880]; int16_t low_out[1920] = {0};
+        for (size_t i = 0; i < 2880; ++i) {
+            const double phase = 2.0 * 3.14159265358979 * 1000.0 * (double)i / 24000.0;
+            low[i] = (int16_t)(6000.0 * std::sin(phase));
+        }
+        const size_t ln = xiaozhi::resample_24k_to_16k(low, 2880, low_out, 1920);
+        assert(ln == 1920);
+        int32_t low_peak = 0;
+        for (size_t i = 200; i < ln; ++i) low_peak = std::max<int32_t>(low_peak, std::abs(low_out[i]));
+        assert(low_peak > 5700 && low_peak <= 6100);  // passband gain 1.0
+
+        int16_t high[2880]; int16_t high_out[1920] = {0};
+        for (size_t i = 0; i < 2880; ++i) {
+            const double phase = 2.0 * 3.14159265358979 * 10000.0 * (double)i / 24000.0;
+            high[i] = (int16_t)(6000.0 * std::sin(phase));
+        }
+        const size_t hn = xiaozhi::resample_24k_to_16k(high, 2880, high_out, 1920);
+        assert(hn == 1920);
+        int32_t high_peak = 0;
+        for (size_t i = 200; i < hn; ++i) high_peak = std::max<int32_t>(high_peak, std::abs(high_out[i]));
+        // A plain decimator folds this tone back at ~full amplitude (>6000).
+        assert(high_peak < 60);
+    }
 
     // The UI snapshot follows PCM, expires on a stalled source, and survives tick
     // wrap. Publishing/reading it must not construct or allocate an audio service.
@@ -38,6 +61,7 @@ int main() {
     assert(!audio_workspace::release(audio_workspace::Owner::Xiaozhi));
     assert(audio_workspace::release(audio_workspace::Owner::Radio));
     mock_fail_size=2880;assert(a.Init()==ESP_ERR_NO_MEM);assert(mock_allocations.empty());
+    mock_fail_size=1920;assert(a.Init()==ESP_ERR_NO_MEM);assert(mock_allocations.empty());
     mock_fail_size=-1;mock_largest=8192;
     mock_encoder_bytes=audio_workspace::kAuxBytes+1;
     assert(a.Init()==ESP_ERR_NO_MEM);assert(mock_allocations.empty());
@@ -56,9 +80,10 @@ int main() {
     assert(a.Init()==ESP_OK);
     for(size_t i=0;i<audio_workspace::kRealtimeBytes;i++) assert(audio_workspace::storage[i]==0x5a);
     for(size_t i=mock_encoder_bytes;i<audio_workspace::kAuxBytes;i++) assert(audio_workspace::aux()[i]==0x5a);
-    assert(mock_alloc_order.size()==3);
+    assert(mock_alloc_order.size()==4);
     assert(mock_alloc_order[0]==56);
-    assert(mock_alloc_order[1]==2880 && mock_alloc_order[2]==512);
+    assert(mock_alloc_order[1]==2880 && mock_alloc_order[2]==1920);
+    assert(mock_alloc_order[3]==8*xiaozhi::kOpusFrameMaxBytes);
     assert(a.opus_dec_handle_==audio_workspace::aux());
     const size_t boot_bytes=live_bytes();
     // Handshake fragmentation must not require reallocating the existing codec.
@@ -72,7 +97,7 @@ int main() {
     assert(!a.PrepareSessionResources());assert(a.ReleaseSessionResources());
     assert(live_bytes()==boot_bytes);mock_fail_size=-1;
     assert(a.PrepareSessionResources());const size_t session_bytes=live_bytes();
-    assert(session_bytes==10048); // codec state and worker stack use fixed storage
+    assert(session_bytes==11584); // pcm + 16k pcm + 6144 play + 2048 tx ring // codec state and worker stack use fixed storage
     mock_format_fail=ESP_FAIL;assert(!a.StartRecording());mock_format_fail=0;
     // Ordinary turns reuse every allocation. Pending worker work blocks format
     // changes and frees, avoiding buffer sharing while an old worker is alive.
@@ -82,7 +107,7 @@ int main() {
     // Feed the real recording section, stop on its second read, and inspect the
     // preceding captured frame. No extra buffers or tasks may be allocated.
     auto *capture=reinterpret_cast<int16_t *>(a.pcm_scratch_);
-    for(size_t i=0;i<xiaozhi::kEncPcmFrameBytes/2;++i)capture[i]=4096;
+    for(size_t i=0;i<xiaozhi::kMaxPcmFrameBytes/2;++i)capture[i]=4096;
     int reads=0;uint8_t captured_level=0;
     mock_on_read=[&] {if(++reads==2){captured_level=a.VisualLevel();a.is_recording_=false;}};
     a.RecordSection();assert(captured_level>0);mock_on_read={};

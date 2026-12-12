@@ -521,7 +521,9 @@ int drain_audio_tx() {
             ESP_LOGI(TAG, "Sent %u audio frames so far (%u bytes last)", (unsigned)s_tx_frames,
                      (unsigned)len);
         }
-        if (++sent >= 8) break;   // 单次最多发 8 帧，避免长时间占住控制循环
+        // 单次上限 16 帧（约 1 秒音频）。积压时继续发，避免 20 ms 的循环
+        // 间隔把发送速率压到采集速率以下。
+        if (++sent >= 16) break;
     }
     return sent;
 }

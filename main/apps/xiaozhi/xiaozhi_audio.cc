@@ -32,14 +32,72 @@ constexpr int kCodecRate = 24000;       // ES8389 录音/播放统一 24kHz（�
 constexpr int kChannels = 1;
 constexpr int kBitsPerSample = 16;
 
-// 24000 -> 16000 原地降采样：从前向后写，避免覆盖之后要读的输入采样。
-static void resample_24k_to_16k(int16_t *buf, size_t in_samples, size_t out_samples) {
-    for (size_t i = 0; i < out_samples; ++i) {
-        const size_t i0 = (i * 3) / 2;
-        if (i & 1) buf[i] = (int16_t)(((int32_t)buf[i0] + buf[i0 + 1]) / 2);
-        else buf[i] = buf[i0];
+// 24 kHz -> 16 kHz 抗混叠降采样。
+//
+// 之前是直接抽点（i0 = i*3/2），会把 8–12 kHz 的能量折叠加回 0–8 kHz。
+// 语音听起来没变，但说话人 embedding 依赖的频谱包络被污染，官方云的声纹
+// 匹配分数因此掉到阈值以下。官方固件用 esp_ae_rate_cvt（正规重采样器），
+// 不存在这个问题。
+//
+// 33 抽头 Kaiser 窗低通（fc=7.2 kHz, beta=6, Q14），先滤波再 3:2 抽取：
+//   1 kHz 0.00 dB | 7 kHz -4.0 dB | 8 kHz -21.8 dB | 9 kHz 起 <= -67 dB
+// 系数为静态常量不占堆；历史只保留 16 个输入样本，跨帧连续。输入与输出
+// 必须使用不同缓冲，原地覆盖会破坏尚未读取的输入样本。
+namespace {
+constexpr int kResampleHalf = 16;  // 33 抽头，从中心向外的对称系数
+// 从中心向外的抽头（Q14），整表 sum = 16384，即通带增益 1.0。
+constexpr int16_t kLowpassQ14[kResampleHalf + 1] = {
+    9830, 4908, -1468, -927, 1043, 0, -555, 253, 185,
+    -216, 0, 103, -42, -26, 24, 0, -5,
+};
+constexpr int kOutputPerFrame = 1920;  // 2880 * 2 / 3
+int16_t s_hist[kResampleHalf] = {0};   // 最近 16 个输入样本
+}  // namespace
+
+static int32_t lowpass_q14(const int16_t *frame, size_t count, int center) {
+    auto at = [&](int index) -> int32_t {
+        if (index >= 0) return frame[index];
+        const int hi = kResampleHalf + index;
+        return (hi >= 0) ? s_hist[hi] : 0;
+    };
+    int32_t acc = 0;
+    for (int k = 0; k <= kResampleHalf; ++k) {
+        const int32_t w = kLowpassQ14[k];
+        if (w == 0) continue;
+        acc += w * at(center - k);
+        if (k != 0 && center + k < static_cast<int>(count)) acc += w * frame[center + k];
     }
-    (void)in_samples;
+    return acc;
+}
+
+// 24kHz 单声道 -> 16kHz，每帧固定输出 out_cap 个样本（2880 -> 1920）。
+// 输出 n 对应输入位置 n*24000/16000 = 1.5n，落在整数点时直接用滤波值，
+// 落在半整数点时对相邻两个滤波值取平均（等价于线性插值）。
+static size_t resample_24k_to_16k(const int16_t *in, size_t in_samples,
+                                 int16_t *out, size_t out_cap) {
+    if (in == nullptr || out == nullptr || in_samples < 4) return 0;
+    const size_t produced = (out_cap < kOutputPerFrame) ? out_cap : kOutputPerFrame;
+    for (size_t n = 0; n < produced; ++n) {
+        const size_t q = n * 3;          // n * 24000 / 16000，以 1/2 样本为单位
+        int32_t value;
+        if ((q & 1u) == 0) {
+            value = lowpass_q14(in, in_samples, static_cast<int>(q >> 1)) >> 14;
+        } else {
+            const int base = static_cast<int>((q - 1) >> 1);
+            value = (lowpass_q14(in, in_samples, base) +
+                     lowpass_q14(in, in_samples, base + 1)) >> 15;
+        }
+        if (value > INT16_MAX) value = INT16_MAX;
+        if (value < INT16_MIN) value = INT16_MIN;
+        out[n] = static_cast<int16_t>(value);
+    }
+    // 保留帧尾 16 个输入样本，下一帧开头才不会被截断。
+    const int keep = static_cast<int>(in_samples) - kResampleHalf;
+    for (int i = 0; i < kResampleHalf; ++i) {
+        const int idx = keep + i;
+        s_hist[i] = (idx >= 0) ? in[idx] : 0;
+    }
+    return produced;
 }
 
 // 服务端协商速率 -> 24kHz 线性插值，in-place 从后往前（输出位置 i 读取的
@@ -275,6 +333,7 @@ esp_err_t AudioService::Init() {
     }
     auto fail_init = [this]() {
         if (pcm_scratch_) { free(pcm_scratch_); pcm_scratch_ = nullptr; }
+        if (pcm16_scratch_) { free(pcm16_scratch_); pcm16_scratch_ = nullptr; }
         if (opus_scratch_) { free(opus_scratch_); opus_scratch_ = nullptr; }
         if (opus_dec_handle_) { /* caller-owned decoder state; no heap free */ opus_dec_handle_ = nullptr; opus_dec_rate_ = 0; }
         if (opus_enc_handle_) { esp_opus_enc_close(opus_enc_handle_); opus_enc_handle_ = nullptr; }
@@ -289,8 +348,11 @@ esp_err_t AudioService::Init() {
     // Server hello may change its sample rate before any audio is accepted.
     if (!OpenDecoder()) return fail_init();
     pcm_scratch_ = static_cast<uint8_t *>(malloc(kMaxPcmFrameBytes));
+    pcm16_scratch_ = static_cast<uint8_t *>(malloc(kEncPcmFrameBytes));
     opus_scratch_ = static_cast<uint8_t *>(malloc(kOpusFrameMaxBytes));
-    if (pcm_scratch_ == nullptr || opus_scratch_ == nullptr) return fail_init();
+    if (pcm_scratch_ == nullptr || pcm16_scratch_ == nullptr || opus_scratch_ == nullptr) {
+        return fail_init();
+    }
     RingReset(play_ring_);
     RingReset(tx_ring_);
     while (xSemaphoreTake(work_signal_, 0) == pdTRUE) { }
@@ -345,6 +407,7 @@ bool AudioService::Deinit() {
         opus_dec_rate_ = 0;
     }
     if (pcm_scratch_) { free(pcm_scratch_); pcm_scratch_ = nullptr; }
+    if (pcm16_scratch_) { free(pcm16_scratch_); pcm16_scratch_ = nullptr; }
     if (opus_scratch_) { free(opus_scratch_); opus_scratch_ = nullptr; }
 
     RingRelease(play_ring_, play_ring_buf_);
@@ -506,7 +569,8 @@ bool AudioService::StartRecording() {
         xSemaphoreGiveRecursive(lifecycle_lock_);
         return false;
     }
-    if (pcm_scratch_ == nullptr || opus_scratch_ == nullptr || tx_ring_buf_ == nullptr) {
+    if (pcm_scratch_ == nullptr || pcm16_scratch_ == nullptr || opus_scratch_ == nullptr ||
+        tx_ring_buf_ == nullptr) {
         ESP_LOGE(TAG, "Record buffers missing; Init() not done?");
         xSemaphoreGiveRecursive(lifecycle_lock_);
         return false;
@@ -585,18 +649,27 @@ void AudioService::RecordSection() {
             continue;
         }
         if (!is_recording_ || opus_enc_handle_ == nullptr) break;
-        // codec 24kHz -> 协议 16kHz（xiaozhi 标准 16k Opus）
-        resample_24k_to_16k(reinterpret_cast<int16_t *>(pcm_scratch_),
-                            kMaxPcmFrameBytes / sizeof(int16_t),
-                            kEncPcmFrameBytes / sizeof(int16_t));
-        publish_level(pcm_scratch_, kEncPcmFrameBytes);
+        // codec 24kHz -> 协议 16kHz（抗混叠降采样，写入独立缓冲，
+        // 原地覆盖会破坏尚未读取的 24k 输入样本）
+        const size_t pcm16 = resample_24k_to_16k(
+            reinterpret_cast<const int16_t *>(pcm_scratch_),
+            kMaxPcmFrameBytes / sizeof(int16_t),
+            reinterpret_cast<int16_t *>(pcm16_scratch_),
+            kEncPcmFrameBytes / sizeof(int16_t));
+        if (pcm16 == 0) {
+            ESP_LOGW(TAG, "Resample produced no 16k samples");
+            continue;
+        }
+        uint8_t *const pcm = pcm16_scratch_;
+        const size_t pcm_bytes = pcm16 * sizeof(int16_t);
+        publish_level(pcm, pcm_bytes);
 
         // 临时诊断：每 50 帧打一次 PCM 峰值，判断麦克风声道/信号是否到位。
         {
             static uint32_t diag_frames;
             static int32_t diag_peak;
-            const int16_t *p = reinterpret_cast<const int16_t *>(pcm_scratch_);
-            for (size_t i = 0; i < kEncPcmFrameBytes / sizeof(int16_t); ++i) {
+            const int16_t *p = reinterpret_cast<const int16_t *>(pcm);
+            for (size_t i = 0; i < pcm_bytes / sizeof(int16_t); ++i) {
                 int32_t v = p[i];
                 if (v < 0) v = -v;
                 if (v > diag_peak) diag_peak = v;
@@ -609,8 +682,8 @@ void AudioService::RecordSection() {
         }
 
         esp_audio_enc_in_frame_t in_f = {};
-        in_f.buffer = pcm_scratch_;
-        in_f.len = (uint32_t)kEncPcmFrameBytes;
+        in_f.buffer = pcm;
+        in_f.len = (uint32_t)pcm_bytes;
 
         esp_audio_enc_out_frame_t out_f = {};
         out_f.buffer = opus_scratch_;
@@ -621,7 +694,11 @@ void AudioService::RecordSection() {
         if (res == ESP_AUDIO_ERR_OK && out_f.encoded_bytes > 0) {
             // 只入队，不发送：网络 IO 交给控制任务
             if (!RingPush(tx_ring_, opus_scratch_, out_f.encoded_bytes)) {
-                ESP_LOGW(TAG, "TX ring full, dropping a frame");
+                // Count drops: speech with holes cannot be matched by voiceprint.
+                static uint32_t dropped;
+                if (++dropped % 20 == 1) {
+                    ESP_LOGE(TAG, "TX ring full, dropped %u frames so far", (unsigned)dropped);
+                }
             }
         }
     }

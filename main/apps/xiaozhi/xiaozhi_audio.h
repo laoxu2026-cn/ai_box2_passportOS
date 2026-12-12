@@ -154,8 +154,11 @@ private:
     // One worker performs encode/decode exclusively. Both modes share the
     // 512-byte Opus scratch; WebSocket writes only to the separate ring.
     uint8_t *opus_scratch_{nullptr};
-    // Shared 2880 B PCM holds either 1920 B recording or 2880 B playback.
+    // Shared 2880 B PCM holds the 24 kHz capture (or 24 kHz decode) block;
+    // pcm16_scratch_ holds the 1920 B 16 kHz result of the anti-aliased
+    // downsample that the Opus encoder consumes.
     uint8_t *pcm_scratch_{nullptr};
+    uint8_t *pcm16_scratch_{nullptr};
 
     TaskHandle_t worker_task_{nullptr};  // 常驻：录音/播放共用一条
     StackType_t *worker_stack_{nullptr}; // 借用与收音机互斥的固定工作区
@@ -179,7 +182,10 @@ private:
     uint8_t *play_ring_buf_{nullptr};
     Ring play_ring_{};
 
-    static constexpr size_t kTxRingCap = 512;
+    // 8 帧 Opus（每帧 ~300 B 上限 512 B）。之前只有 512 B ≈ 2 帧，WebSocket
+    // 稍有抖动就会 "TX ring full" 丢帧；丢帧会让上传音频不连续，直接破坏
+    // 服务端声纹/ASR 的音频完整性。
+    static constexpr size_t kTxRingCap = 8 * kOpusFrameMaxBytes;
     uint8_t *tx_ring_buf_{nullptr};
     Ring tx_ring_{};
 };
