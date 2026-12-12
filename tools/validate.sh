@@ -48,14 +48,14 @@ run_firmware_checks() (
         -o "${validation_build_dir}/FoloToy-AI-Passport-full.bin"
     python3 tools/verify_firmware.py "${validation_build_dir}" --public
     mkdir -p "${repo_root}/build"
-    # Release assets: the full image flashes at 0x0, the app-only image at
-    # 0x10000. CI publishes both, so keep them next to each other.
+    # Release assets are named by what they are: os.bin is the merged image
+    # (flash at 0x0), app.bin is the application-only image (0x10000).
     install -m 0644 \
         "${validation_build_dir}/passport-os.bin" \
-        "${repo_root}/build/passport-os.bin"
+        "${repo_root}/build/app.bin"
     install -m 0644 \
         "${validation_build_dir}/FoloToy-AI-Passport-full.bin" \
-        "${repo_root}/build/FoloToy-AI-Passport-full.bin"
+        "${repo_root}/build/os.bin"
     echo "Firmware build: PASS"
 )
 

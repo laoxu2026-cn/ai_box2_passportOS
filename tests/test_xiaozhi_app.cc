@@ -54,6 +54,7 @@ void ui_init() {} void ui_show() {} void ui_hide() {}
 void ui_set_state(State state) {if(state==State::Idle)idle_ui_saw_playback=AudioService::GetInstance().IsPlaying();}
 void ui_set_emotion(const char *) {} void ui_set_status_text(const std::string &s) {status=s;}
 void ui_set_user_text(const std::string &) {} void ui_set_ai_text(const std::string &) {}
+void ui_set_speaker_name(const std::string &) {}
 void ui_set_hint(const std::string &) {} void ui_clear_text() {} void ui_set_volume(unsigned) {}
 }
 

@@ -52,6 +52,8 @@ const char *s_default_hint = "确定说话 · 上下音量";
 
 // 文本内容也只在持锁时读写，避免与 lv_label 生命周期脱节。
 std::string s_user_text;
+// 声纹识别出的说话人（官方服务端下发）。空 = 未识别，沿用"你说"。
+std::string s_speaker_name;
 std::string s_ai_reply_buffer;
 bool s_text_expanded = false;
 
@@ -234,6 +236,7 @@ void ui_init() {
     s_companion = nullptr;
     s_face_state = State::Idle;
     s_user_text.clear();
+    s_speaker_name.clear();
     s_ai_reply_buffer.clear();
     s_text_expanded = false;
 
@@ -305,6 +308,7 @@ void ui_init() {
     lv_obj_set_style_text_color(s_user_text_label, lv_color_hex(kUserBlue), 0);
     lv_label_set_long_mode(s_user_text_label, LV_LABEL_LONG_WRAP);
     s_user_text.clear();
+    s_speaker_name.clear();
     lv_label_set_text(s_user_text_label, s_user_text.c_str());
     lv_obj_add_flag(s_user_text_label, LV_OBJ_FLAG_HIDDEN);
 
@@ -380,6 +384,7 @@ void ui_hide() {
         for (auto &bar : s_wifi_bars) bar = nullptr;
     }
     std::string().swap(s_user_text);
+    std::string().swap(s_speaker_name);
     std::string().swap(s_ai_reply_buffer);
     bsp_lvgl_unlock();
 }
@@ -452,11 +457,28 @@ void ui_set_status_text(const std::string &text) {
 void ui_set_user_text(const std::string &text) {
     if (!begin_update(200)) return;
     lv_obj_remove_flag(s_user_text_label, LV_OBJ_FLAG_HIDDEN);
-    s_user_text = "你说: ";
+    s_user_text = s_speaker_name.empty() ? "你说: " : (s_speaker_name + ": ");
     passport::append_utf8_tail(s_user_text, passport::fold_display_text(text), kMaxTextBytes);
     lv_label_set_text(s_user_text_label, s_user_text.c_str());
     conversation_layout();
     scroll_to_bottom_locked();
+    bsp_lvgl_unlock();
+}
+
+void ui_set_speaker_name(const std::string &name) {
+    if (!begin_update(200)) return;
+    // Bound the prefix: a display name is a label, not a place for long text.
+    const std::string folded = passport::fold_display_text(name);
+    const auto tail = passport::utf8_tail(folded, 64);
+    s_speaker_name.assign(tail.data(), tail.size());
+    if (!s_user_text.empty()) {
+        // Replace only the "你说: " / "<名字>: " prefix so the sentence stays.
+        const size_t colon = s_user_text.find(": ");
+        const std::string prefix = s_speaker_name.empty() ? "你说" : s_speaker_name;
+        if (colon != std::string::npos) s_user_text = prefix + s_user_text.substr(colon);
+        lv_label_set_text(s_user_text_label, s_user_text.c_str());
+        conversation_layout();
+    }
     bsp_lvgl_unlock();
 }
 

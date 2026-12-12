@@ -6,8 +6,8 @@
 #   bash tools/release.sh --tag v0.2.0    # 构建通过后打 tag 并推送，由 CI 发布正式 Release
 #
 # 产物:
-#   build/FoloToy-AI-Passport-full.bin   完整镜像，烧录 0x0（首次安装/整片重刷）
-#   build/passport-os.bin                应用镜像，烧录 0x10000（保留资料升级）
+#   build/os.bin    完整镜像，烧录 0x0（首次安装/整片重刷）
+#   build/app.bin   应用镜像，烧录 0x10000（保留资料升级）
 #   build/SHA256.txt                     两个镜像的校验值
 set -euo pipefail
 
@@ -35,14 +35,14 @@ fi
 # 并把两个镜像复制到 build/。
 bash tools/validate.sh --firmware
 
-( cd build && sha256sum FoloToy-AI-Passport-full.bin passport-os.bin > SHA256.txt )
+( cd build && sha256sum os.bin app.bin > SHA256.txt )
 
 echo
 echo "==> 产物"
-ls -l build/FoloToy-AI-Passport-full.bin build/passport-os.bin
+ls -l build/os.bin build/app.bin
 cat build/SHA256.txt
 echo
-echo "烧录地址: full.bin -> 0x0 ；passport-os.bin -> 0x10000"
+echo "烧录地址: os.bin -> 0x0 ；app.bin -> 0x10000"
 
 if [[ -n "${tag}" ]]; then
     if [[ -n "$(git status --porcelain)" ]]; then

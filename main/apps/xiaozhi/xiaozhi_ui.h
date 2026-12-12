@@ -20,6 +20,9 @@ void ui_set_state(State state);                       // 顶部状态胶囊
 void ui_set_emotion(const char *emotion);              // 服务端 llm.emotion → 表情
 void ui_set_status_text(const std::string &text);      // 自定义状态文案（激活码/错误）
 void ui_set_user_text(const std::string &text);        // 用户说的话（替换）
+// 声纹识别出的说话人名字（官方服务端在 stt.text 里下发）。
+// 空字符串表示本轮没有停用，恢复默认称呼。
+void ui_set_speaker_name(const std::string &name);
 void ui_set_ai_text(const std::string &text);          // 小智回复（替换）
 void ui_append_ai_text(const std::string &text);       // 小智回复（追加）
 void ui_set_hint(const std::string &text);             // 底部按键提示

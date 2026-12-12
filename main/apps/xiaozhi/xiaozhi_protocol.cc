@@ -541,7 +541,25 @@ void Protocol::DispatchText() {
     } else if (std::strcmp(t, "stt") == 0) {
         const cJSON *txt = cJSON_GetObjectItem(root, "text");
         if (cJSON_IsString(txt) && txt->valuestring) {
-            Publish(EvType::UserText, txt->valuestring);
+            // Voiceprint: the official server appends the identified speaker to
+            // the ASR result, so stt.text can be a JSON object
+            // {"speaker":"张三","content":"..."} instead of plain text. Render
+            // only the sentence and surface the name on its own so this device
+            // tells different people apart the same way official hardware does.
+            cJSON *parsed = txt->valuestring[0] == '{' ? cJSON_Parse(txt->valuestring) : nullptr;
+            const cJSON *content = parsed ? cJSON_GetObjectItemCaseSensitive(parsed, "content") : nullptr;
+            const cJSON *speaker = parsed ? cJSON_GetObjectItemCaseSensitive(parsed, "speaker") : nullptr;
+            if (cJSON_IsString(content)) {
+                if (cJSON_IsString(speaker) && speaker->valuestring && speaker->valuestring[0]) {
+                    Publish(EvType::Speaker, speaker->valuestring);
+                }
+                Publish(EvType::UserText, content->valuestring);
+            } else {
+                // Plain text ASR keeps working unchanged; a phrase that merely
+                // looks like JSON without content is not parsed as an object.
+                Publish(EvType::UserText, txt->valuestring);
+            }
+            if (parsed) cJSON_Delete(parsed);
         }
         // auto 模式由服务端 VAD 决定本轮说话结束。收到识别结果就进入思考态，
         // 上层据此彻底停止录音，再允许后续 TTS 播放，保持严格半双工。

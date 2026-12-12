@@ -7,6 +7,8 @@
 #include <esp_mac.h>
 #include <esp_random.h>
 #include <esp_system.h>
+#include <esp_app_desc.h>
+#include <esp_chip_info.h>
 #include <esp_heap_caps.h>
 #include <cJSON.h>
 #include <cstring>
@@ -98,24 +100,51 @@ void ApplyServerTime(const cJSON *root) {
     ESP_LOGI(TAG, "System time set from server: %lld", (long long)secs);
 }
 
-// 上报设备信息，官方服务端据此识别机型/版本。字段取自官方 Board::GetJson() 的子集。
+// 上报设备信息，官方服务端据此识别机型/版本/能力。
+// 字段对齐官方 Board::GetSystemInfoJson()（78/xiaozhi-esp32 main/boards/common/board.cc）：
+// 服务端按 application.version 判断固件新旧，因此这里必须报当前固件真实版本，
+// 不能写死常量 —— 官方报的就是 esp_app_get_description()->version。
 std::string BuildBoardJson(const std::string &client_id) {
     cJSON *root = cJSON_CreateObject();
     if (root == nullptr) return "{}";
 
+    const esp_app_desc_t *app = esp_app_get_description();
+
     cJSON_AddNumberToObject(root, "version", 2);
-    cJSON_AddStringToObject(root, "mac_address", MacString().c_str());
-    cJSON_AddStringToObject(root, "uuid", client_id.c_str());
-    cJSON_AddStringToObject(root, "chip_model_name", "esp32s3");
+    cJSON_AddStringToObject(root, "language", "zh-CN");
     cJSON_AddNumberToObject(root, "flash_size", 16 * 1024 * 1024);
     cJSON_AddNumberToObject(root, "minimum_free_heap_size",
                             (double)heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
+    cJSON_AddStringToObject(root, "mac_address", MacString().c_str());
+    cJSON_AddStringToObject(root, "uuid", client_id.c_str());
+    cJSON_AddStringToObject(root, "chip_model_name", "esp32s3");
+
+    esp_chip_info_t chip{};
+    esp_chip_info(&chip);
+    cJSON *chip_info = cJSON_AddObjectToObject(root, "chip_info");
+    cJSON_AddNumberToObject(chip_info, "model", chip.model);
+    cJSON_AddNumberToObject(chip_info, "cores", chip.cores);
+    cJSON_AddNumberToObject(chip_info, "revision", chip.revision);
+    cJSON_AddNumberToObject(chip_info, "features", chip.features);
 
     cJSON *app_obj = cJSON_CreateObject();
     cJSON_AddStringToObject(app_obj, "name", "passport-os");
-    cJSON_AddStringToObject(app_obj, "version", "1.0.0");
-    cJSON_AddStringToObject(app_obj, "idf_version", esp_get_idf_version());
+    // 与官方同源：PROJECT_VER -> esp_app_desc.version。
+    cJSON_AddStringToObject(app_obj, "version", app->version);
+    cJSON_AddStringToObject(app_obj, "compile_time", app->date);
+    cJSON_AddStringToObject(app_obj, "idf_version", app->idf_ver);
+    char sha256[65] = {0};
+    for (int i = 0; i < 32; ++i) {
+        std::snprintf(sha256 + i * 2, sizeof(sha256) - (size_t)i * 2, "%02x", app->app_elf_sha256[i]);
+    }
+    cJSON_AddStringToObject(app_obj, "elf_sha256", sha256);
     cJSON_AddItemToObject(root, "application", app_obj);
+
+    // 真实机型（正点原子 ATK-DNESP32S3-BOX2 Wi-Fi），与官方 boards 目录同名。
+    cJSON *board = cJSON_AddObjectToObject(root, "board");
+    cJSON_AddStringToObject(board, "type", "atk-dnesp32s3-box2-wifi");
+    cJSON_AddStringToObject(board, "name", "ATK-DNESP32S3-BOX2");
+    cJSON_AddStringToObject(board, "manufacturer", "alientek");
 
     char *printed = cJSON_PrintUnformatted(root);
     std::string out = printed ? printed : "{}";

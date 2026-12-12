@@ -49,7 +49,7 @@ jobs:
         with:
           name: firmware-${{ github.run_id }}
           path: |
-            build/FoloToy-AI-Passport-full.bin
-            build/passport-os.bin
+            build/os.bin
+            build/app.bin
           if-no-files-found: error
           retention-days: 7

@@ -694,6 +694,12 @@ void handle_proto_event(const Event &ev) {
         xiaozhi::ui_set_user_text(ev.text);
         break;
 
+    case EvType::Speaker:
+        // Voiceprint: name the person who just spoke so different speakers are
+        // told apart on screen, matching official xiaozhi hardware behaviour.
+        xiaozhi::ui_set_speaker_name(ev.text);
+        break;
+
     case EvType::AiSentence:
         xiaozhi::ui_set_ai_text(ev.text);
         break;
