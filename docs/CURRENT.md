@@ -1,5 +1,7 @@
 # 当前状态
 
+2026-12-12，**OTA 上报版本对齐官方 2.6.0**。现象：xiaozhi 后台/智控台里设备版本一直是 `1.0.0`，声纹（角色音色/音色识别）不生效。根因是 [xiaozhi_ota.cc](../main/apps/xiaozhi/xiaozhi_ota.cc) 的 `BuildBoardJson()` 把 `application.version` 写死为 `"1.0.0"`，而官方 `Board::GetSystemInfoJson()` 报的是 `esp_app_get_description()->version`（即 `CMakeLists.txt` 的 `PROJECT_VER`）。同时 `PROJECT_VER` 仍为 `0.2.0-rc.63`，与官方最新 `2.6.0` 不同。修正：① `CMakeLists.txt` 的 `PROJECT_VER` 改为 `2.6.0`（与 `78/xiaozhi-esp32` `main` 的 `set(PROJECT_VER "2.6.0")` 一致）；② `BuildBoardJson()` 按官方字段补齐：`application.version/compile_time/idf_version/elf_sha256` 取 `esp_app_desc_t`，新增 `chip_info`、`language`、`board{type,name,manufacturer}`（`atk-dnesp32s3-box2-wifi` / ATK-DNESP32S3-BOX2 / alientek）。注意：声纹识别本身是服务端能力（服务端 ASR 时调 3D-Speaker），设备端只提供音频并解析 `stt.text` 的 `{"speaker","content"}`；版本对齐用于让后台/智控台按新版固件配置音色。改动仅 xiaozhi 应用层与版本号，未触碰 BSP/引脚/IO。
+
 2026-12-11，**tag 命名规则**：所有发布 tag 使用 12 位时间戳 `YYYYMMDDHHMM`（如 `202612111745`），每个 tag 生成一个独立 Release（`os.bin` 烧 `0x0`、`app.bin` 烧 `0x10000`），已有 tag/Release 不删除不覆盖。新增 `tools/tag_release.sh`：校验工作区干净、tag 未被占用，默认 `git tag` + 推送；本机到 github.com 的 git 通道不稳时可用 `TAG_API=1 GH_TOKEN=... bash tools/tag_release.sh` 走 Git Data API 建 tag。分支 push / PR / 手动 dispatch 仍然只产出 Actions artifact。
 
 2026-12-11，**发布产物改名 + 仅 tag 发布**。Release 只保留两个资产，不再写任何描述正文：`os.bin`（完整镜像，烧 `0x0`）与 `app.bin`（应用镜像，烧 `0x10000`）。`tools/validate.sh` 直接把 `passport-os.bin` → `build/app.bin`、合并镜像 → `build/os.bin`；`build-firmware.yml` 的 tag Release 关闭自动生成说明（`body: ""`），分支/PR/手动运行只上传 Actions artifact，不再创建或覆盖 releases 里的 `latest`。
