@@ -76,6 +76,20 @@ jobs:
           name: ${{ needs.build.outputs.artifact_name }}
           path: release
 
+      # The firmware version is what the XiaoZhi server sees. If a build label
+      # disagrees with it, the console keeps treating the device as old
+      # firmware (e.g. voiceprint / timbre features stay disabled). Fail loudly
+      # instead of publishing a mislabeled image.
+      - name: Verify firmware version label
+        run: |
+          expected="$(sed -n 's/^set(PROJECT_VER "\(.*\)")$/\1/p' CMakeLists.txt | head -1)"
+          actual="$(python3 -c 'raw = open("release/app.bin", "rb").read(); print(raw[0x30:0x50].split(b"\0")[0].decode("ascii"))')"
+          echo "CMakeLists PROJECT_VER=${expected} | app.bin version=${actual}"
+          if [ -z "${expected}" ] || [ "${expected}" != "${actual}" ]; then
+            echo "ERROR: firmware version mismatch; the server reads project.version." >&2
+            exit 1
+          fi
+
       - name: Create release (tag push)
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
